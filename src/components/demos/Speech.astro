@@ -1,0 +1,69 @@
+---
+import '../../styles/scripts.css'
+const samples = [
+  { name: 'English', raw: 'um can you send the project notes by five', model: 'Parakeet', text: 'Can you send the project notes by five?', lang: 'en' },
+  { name: 'Hinglish', raw: 'um aaj ki meeting ka link bhej do', model: 'WhisperKit', text: 'आज की meeting का link भेज दो।', latin: 'Aaj ki meeting ka link bhej do.', lang: 'hi' },
+  { name: 'Benglish', raw: 'um aajker meeting er link ta pathiye dao', model: 'WhisperKit', text: 'আজকের meeting-এর link-টা পাঠিয়ে দাও।', latin: 'Aajker meeting er link ta pathiye dao.', lang: 'bn' },
+]
+---
+<div class="options" role="group" aria-label="Language sample">
+  {samples.map((sample,i) =>
+    <button data-sample={JSON.stringify(sample)} aria-pressed={i === 0 ? 'true' : 'false'}>{sample.name}</button>
+  )}
+</div>
+<div class="transcript" aria-live="polite">
+  <div class="wave" aria-hidden="true">
+    {Array.from({length: 71}, (_, i) =>
+      <i style={`height:${6 + Math.sin(i * .23) ** 2 * (18 + 21 * (1 + Math.sin(i * .47)) / 2)}px;--n:${i}`}></i>
+    )}
+  </div>
+  <div class="raw">{samples[0].raw}</div>
+  <div class="path"><div><span>{samples[0].model}</span> · On device</div></div>
+  <div class="output">{samples[0].text}</div>
+</div>
+<div class="options script" hidden role="group" aria-label="Output script">
+  <button aria-pressed="true">Native script</button><button aria-pressed="false">Latin letters</button>
+</div>
+<style>
+  .transcript { text-align: center; margin-top: 26px }
+  .wave { display: flex; align-items: center; justify-content: center; gap: .55%; height: 48px }
+  .wave i { display: block; background: var(--tone); width: min(3px,.65%); border-radius: 4px }
+  .playing i { animation: pulse .4s ease-in-out calc(var(--n) * 9ms) }
+  @keyframes pulse { 50% { transform: scaleY(.22) } }
+  .raw { font-size: 18px; color: var(--muted); margin: 10px 0 16px; text-wrap: balance }
+  .path { color: var(--tone); font-size: 14px; font-weight: 520; display: grid; justify-items: center; gap: 8px }
+  .path span { display: contents }
+  .path::before,.path::after { content: ''; width: 1px; height: 24px; background: var(--line) }
+  .output { margin-top: 16px; font-weight: 500; letter-spacing: -.028em; font-size: clamp(21px,2vw,27px); text-wrap: balance }
+  .output:not(:lang(en)) { letter-spacing: normal }
+  .script { margin-top: 20px }
+  .script button { font-size: 14px; min-height: 34px }
+</style>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-sample]')
+  const scriptOptions = document.querySelector<HTMLElement>('.script')!
+  const toggles = scriptOptions.querySelectorAll('button')
+  const output = document.querySelector<HTMLElement>('.output')!
+  const wave = document.querySelector<HTMLElement>('.wave')!
+  let selected = buttons[0]
+  let latin = false
+  function renderSpeech() {
+    const sample = JSON.parse(selected.dataset.sample!)
+    const mixed = !!sample.latin
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)))
+    scriptOptions.hidden = !mixed
+    toggles.forEach((button,i) => button.setAttribute('aria-pressed', String(latin === (i === 1))))
+    document.querySelector('.raw')!.textContent = sample.raw
+    document.querySelector('.path span')!.textContent = sample.model
+    output.textContent = mixed && latin ? sample.latin : sample.text
+    output.lang = mixed && latin ? sample.lang + '-Latn' : sample.lang
+  }
+  buttons.forEach(button => button.addEventListener('click', () => {
+    selected = button
+    wave.classList.remove('playing')
+    void wave.offsetWidth
+    wave.classList.add('playing')
+    renderSpeech()
+  }))
+  toggles.forEach((button,i) => button.addEventListener('click', () => { latin = i === 1; renderSpeech() }))
+</script>

@@ -1,0 +1,78 @@
+---
+const numbers = [3, 6, 9, 12, 17, 21, 25, 28, 32]
+---
+<div class="toolbar">
+  <strong>Binary search</strong>
+  <label>Find
+    <select aria-label="Search target">
+      {numbers.map(n => <option value={n} selected={n === 25}>{n}</option>)}
+    </select>
+  </label>
+</div>
+<ol aria-label="Sorted array">
+  {numbers.map(n => <li>{n}</li>)}
+</ol>
+<div class="result" aria-live="polite">
+  <strong id="comparison">Start with the middle number.</strong>
+  <div class="note" id="explanation">All nine numbers are possible matches.</div>
+</div>
+<div class="toolbar">
+  <button class="control" data-reset>Reset</button>
+  <button class="control filled" data-step>Next step</button>
+</div>
+<style>
+  select { margin-left: 6px; padding: 6px 28px 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper) }
+  ol { list-style: none; padding: 0; margin-block: clamp(32px,4vw,54px); gap: 1%; display: grid; grid-template-columns: repeat(9,1fr) }
+  li { display: grid; place-items: center; aspect-ratio: 1; background: var(--wash); border-radius: clamp(4px,.5vw,8px); font-size: clamp(13px,1.65vw,23px); font-variant-numeric: tabular-nums; transition: background-color .22s, opacity .22s }
+  li.mid { background: var(--ink); color: var(--paper) }
+  li.match { background: #066b4a; color: white }
+  li.gone { color: var(--muted); text-decoration: line-through; background: transparent }
+  .result { min-height: 92px }
+</style>
+<script>
+  const root = document.querySelector('.demo.codewise')!
+  const cells = root.querySelectorAll('li')
+  const target = root.querySelector('select')!
+  const step = root.querySelector<HTMLButtonElement>('[data-step]')!
+  const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!
+  const comparison = root.querySelector('#comparison')!
+  const explanation = root.querySelector('#explanation')!
+  let low = 0, high = cells.length-1, count = 0
+
+  function start() {
+    low = 0
+    high = cells.length-1
+    count = 0
+    step.disabled = false
+    reset.disabled = true
+    comparison.textContent = 'Start with the middle number.'
+    explanation.textContent = 'All nine numbers are possible matches.'
+    cells.forEach(cell => { cell.className = '' })
+  }
+  function compare() {
+    const mid = Math.floor((low + high) / 2)
+    const value = Number(cells[mid].textContent)
+    const goal = Number(target.value)
+    count++
+    reset.disabled = false
+    if (value === goal) {
+      comparison.textContent = 'Found ' + goal + ' at index ' + mid + '.'
+      explanation.textContent = count === 1 ? 'It took one comparison.' : 'It took ' + count + ' comparisons.'
+      step.disabled = true
+    } else {
+      const left = goal < value
+      if (left) high = mid-1
+      else low = mid+1
+      comparison.textContent = goal + (left ? ' is less than ' : ' is greater than ') + value + '.'
+      explanation.textContent = 'Keep only the numbers to the ' + (left ? 'left' : 'right') + ' of ' + value + '.'
+    }
+    cells.forEach((cell, i) => {
+      if (mid === i) cell.className = value === goal ? 'match' : 'mid'
+      else cell.className = i < low || i > high || value === goal ? 'gone' : ''
+    })
+  }
+  step.addEventListener('click',compare)
+  reset.addEventListener('click', start)
+  target.addEventListener('change', start)
+  start()
+</script>

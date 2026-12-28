@@ -1,0 +1,56 @@
+---
+import Icon from '../Icon.astro'
+import '../../styles/scripts.css'
+---
+<div class="voice">
+  <div class="document window">
+    <div class="line"><i></i><i></i><i></i><b>Messages</b></div>
+    <div class="thread">
+      <span>Can you join the call?</span>
+      <div class="bubble">Yes, give me a minute.</div>
+    </div>
+    <div class="input">
+      <div class="draft" lang="bn">{['আজকের','meeting-এর','link-টা','পাঠিয়ে','দাও।'].map((word,i) =>
+        <span style={`--delay:${.96+i*.62}s`}>{word}</span>
+      )}<i></i></div>
+      <Icon name="up"/>
+    </div>
+  </div>
+  <div class="dictating">
+    <Icon name="mic"/>
+    <div class="bars">
+      {Array.from({length: 28},(_, i) => <i style={`--h:${20 + 50 * Math.sin(i*.52)**2 + 26*Math.cos(i*1.23)**2}%; --n:${i}`}></i>)}
+    </div>
+    <span>Benglish</span>
+  </div>
+</div>
+<style>
+  .voice { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.6cqw }
+  .document { width: 95%; padding: 4cqw; background: linear-gradient(160deg,#fff,#fff5edee); color: #27201e }
+  .line { display: flex; align-items: center; position: relative; padding-bottom: 4cqw; gap: 1cqw; height: 5.5cqw }
+  .line i { width: 1.95cqw; height: 1.95cqw; border-radius: 50%; background: #d6cfc9 }
+  .line b { font-weight: 550; font-size: 3cqw; position: absolute; left: 50%; transform: translateX(-50%) }
+  .thread { display: flex; flex-direction: column; align-items: start; gap: 2cqw; margin: 3cqw 0 4cqw; font-size: 3.6cqw }
+  .thread span,.bubble { padding: 2cqw 3cqw; border-radius: 4cqw; background: #e9e6e2; border-bottom-left-radius: 1cqw }
+  .bubble { color: white; background: #1f65da; align-self: end; border-radius: 4cqw 4cqw 1cqw }
+  .input { display: flex; align-items: center; justify-content: space-between; border-radius: 6cqw; padding: 1cqw 1cqw 1cqw 3cqw; border: 1px solid #c9c0bb; background:#fffcfa }
+  .draft { display: flex; align-items: center; font: 460 3.48cqw/1.5 Geist,"Noto Bengali",sans-serif; letter-spacing: 0 }
+  .draft span { white-space: nowrap; overflow: hidden; padding-inline-end: .25em }
+  .draft i { background:#1f65da; height: 4.4cqw; width:.36cqw }
+  .input :global(svg) { padding: 1.1cqw; width: 5.4cqw; height: 5.4cqw; color: white; border-radius: 50%; background: #1f65da }
+  .dictating { display: flex; background: #211d1b; color: #fff; align-items: center; border-radius: 8cqw; height: 11.5cqw; padding: 0 4cqw; gap: 2.7cqw; box-shadow: 0 1cqw 4cqw #80200050, inset 0 0 0 1px #ffffff45 }
+  .dictating :global(svg) { width: 4cqw; height: 4cqw }
+  .bars { display: flex; align-items: center; gap: .45cqw; height: 6cqw }
+  .bars i { display: block; background: #ff8653; border-radius: 1cqw; width: .69cqw; height: var(--h) }
+  .dictating span { font: 460 2.86cqw Geist }
+  :global([data-rolling]) .dictating { animation: raise .55s cubic-bezier(.2,.9,.2,1) backwards }
+  :global([data-rolling]) .bars i { animation: listen .37s ease-in-out calc(var(--n) * .015s) 10 alternate backwards }
+  :global([data-rolling]) .draft span { animation: write .42s ease-out var(--delay) backwards }
+  :global([data-rolling]) .draft i { animation: cursor .75s steps(1) 6 }
+  :global([data-rolling]) .input :global(svg) { animation: ready .36s ease-out 3.94s backwards }
+  @keyframes raise { from { opacity: 0; transform: translateY(3cqw) scale(.8) } }
+  @keyframes listen { from { transform: scaleY(.18) } to { transform: scaleY(1.15) } }
+  @keyframes write { from { max-width: 0; padding: 0; opacity: 0 } to { max-width: 24cqw; opacity: 1 } }
+  @keyframes ready { from { background: #b9b3af } 56% { transform: scale(1.14) } }
+  @keyframes cursor { 50% { opacity: 0 } }
+</style>

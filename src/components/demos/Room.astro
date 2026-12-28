@@ -1,0 +1,57 @@
+---
+const routes = [
+  {label: 'Video', hub:'Cloudflare SFU', heading:'One upload per video stream', detail:'The forwarding unit receives a participant’s video and sends a copy to each of the other three people.'},
+  {label: 'Chat & files', hub:'', heading:'WebRTC data channels', detail:'Each participant connects to the other three. A message can travel over these channels without using the video server.'},
+  {label: 'Signaling', hub:'Firebase', heading:'Keeping the room in sync', detail:'Firebase coordinates room membership, connection setup and which participant is sharing a screen.'}
+]
+---
+<div class="options" role="group" aria-label="Call traffic">
+  {routes.map((route,i) =>
+    <button aria-pressed={i === 0 ? 'true' : 'false'} data-route={JSON.stringify(route)}>{route.label}</button>
+  )}
+</div>
+<div class="network" aria-hidden="true">
+  <svg viewBox="0 0 400 210" preserveAspectRatio="none">
+    <path d="M50 32 350 178M50 178 350 32" />
+    <path class="mesh" d="M50 32H350V178H50Z" />
+  </svg>
+  {['A','B','C','D'].map(id => <span>{id}</span>)}
+  <strong>{routes[0].hub}</strong>
+</div>
+<div class="result" role="status">
+  <strong>{routes[0].heading}</strong>
+  <div class="note">{routes[0].detail}</div>
+</div>
+<style>
+  .network { position: relative; margin: 25px auto; max-width: 470px; height: 245px; color: var(--tone) }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-dasharray: 6 6; stroke-width: 1.5px }
+  path { vector-effect: non-scaling-stroke }
+  .network:not(.direct) .mesh, .network.direct strong { display: none }
+  .network span,.network strong { display: grid; place-items: center; position: absolute; background: light-dark(#eef7f6,#163831); border: 1px solid light-dark(#bad6cc,#3b7161); border-radius: 99px; transform: translate(-50%,-50%); top: 15.24%; left: 12.5%; width: 48px; height: 48px; font-weight: 550 }
+  .network span:nth-of-type(even) { left: 87.5% }
+  .network span:nth-of-type(n+3) { top: 84.76% }
+  .network strong { top: 50%; left: 50%; padding-inline: 18px; width: max-content; background: var(--tone); color: var(--paper); border: none }
+  .network.changed svg { animation: flow 1.2s ease-out }
+  @keyframes flow { from { stroke-dashoffset: 48 } to { stroke-dashoffset: 0 } }
+  .result { min-height: 88px; align-content: start }
+  @media (max-width: 600px) {
+    .network { height: 200px }
+    .network span { width: 38px; height: 38px }
+  }
+</style>
+<script>
+  const choices = document.querySelectorAll<HTMLButtonElement>('[data-route]')
+  const graph = document.querySelector<HTMLElement>('.network')!
+  const result = document.querySelector('.demo.iconnect .result')!
+  choices.forEach(button => button.addEventListener('click', () => {
+    const route = JSON.parse(button.dataset.route!)
+    choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)))
+    graph.classList.toggle('direct', !route.hub)
+    graph.querySelector('strong')!.textContent = route.hub
+    result.querySelector('strong')!.textContent = route.heading
+    result.querySelector('.note')!.textContent = route.detail
+    graph.classList.remove('changed')
+    void graph.offsetWidth
+    graph.classList.add('changed')
+  }))
+</script>

@@ -1,0 +1,65 @@
+---
+import Speech from '../demos/Speech.astro'
+import type { Project } from '../../data/projects'
+interface Props { project: Project }
+const {project} = Astro.props
+---
+<section class="chapter" id="demo">
+  <div class="explanation">
+    <span class="eyebrow">Language samples</span>
+    <h2>{project.title}</h2>
+    <p>{project.story}</p>
+    <p class="caption">{project.demo}</p>
+  </div>
+  <div class="demo justspeak"><Speech/></div>
+</section>
+<section class="chapter longform">
+  <div class="section-intro">
+    <h2>From speech to the cursor</h2>
+    <p>Here’s the route a sentence takes when local mode is on. After the first download, the speech models run on the Mac.</p>
+  </div>
+  <div class="pipeline">
+    <div class="node">
+      <strong>Capture</strong>
+      <div class="sound" aria-hidden="true">{Array.from({length:23},(_,i) => <i style={`height:${10+39*Math.sin(i*.5)**2*Math.cos(i*.1)**2}px`}/>)}</div>
+      <span>Hold a key to speak</span>
+    </div>
+    <div class="route">
+      <div><span>English</span><strong>Parakeet</strong></div>
+      <div><span>Hinglish or Benglish</span><strong>WhisperKit</strong></div>
+    </div>
+    <div class="node">
+      <strong>Clean up</strong>
+      <span class="edit"><s>um</s> Friday at 5</span>
+      <span>Keep names and numbers</span>
+    </div>
+    <div class="node">
+      <strong>Insert</strong>
+      <span class="edit">Friday at 5<i class="caret"></i></span>
+      <span>Back in your app</span>
+    </div>
+  </div>
+</section>
+<style>
+  .pipeline { border-radius: 16px; padding: 5.5% 3%; background: var(--tint); display: grid; grid-template-columns: 1fr 1.2fr 1.05fr 1fr; gap: 4%; align-items: center; text-align: center; font-size: clamp(14px,1.13vw,18px) }
+  .node,.route div { background: var(--panel); border-radius: 12px; border: 1px solid var(--line); padding: 18px 12px; display: grid; gap: 10px }
+  .pipeline>div { position: relative }
+  .pipeline>div+div::before { content: '→'; position: absolute; font-size: 24px; top: 50%; transform: translate(-50%,-50%); left: -2vw; color: var(--brand) }
+  .route { display:grid; gap: 12px }
+  .route div { gap: 5px }
+  .pipeline span:not(.edit) { color: var(--muted); font-size: .91em }
+  strong { font-weight: 550 }
+  .sound, .edit { display: flex; justify-content: center; align-items: center; gap: 3px; height: 50px }
+  .sound i,.caret { background: var(--brand); width: 3px; border-radius: 4px }
+  .caret { height: 1.26em; width: 2px }
+  .edit s { color: var(--brand); margin-right: .18em }
+  @media(min-width:1470px) { .pipeline>div+div::before { left: -24px } }
+  @media(max-width:880px) {
+    .pipeline { grid-template-columns: 1fr; gap: 36px; padding: 22px; font-size: 16px }
+    .pipeline>div+div::before { content:'↓'; left:50%; top: -19px }
+    .node { padding-block: 13px; gap: 6px }
+    .route { grid-template-columns: repeat(2,1fr); gap: 8px }
+    .route div { padding: 14px 4px; align-content: center }
+    .edit { height: 30px }
+  }
+</style>

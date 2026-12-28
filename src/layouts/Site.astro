@@ -1,0 +1,116 @@
+---
+import '../styles/global.css'
+import Icon from '../components/Icon.astro'
+import Appearance from '../components/Appearance.astro'
+import {email, github, type Project} from '../data/projects'
+import font from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+
+interface Props { title?: string; description?: string; cover?: string; project?: Project }
+const {
+  title = 'Samadrito Ghosh — Software Developer',
+  description = 'Software developer and computer science student based in Kolkata, India. Explore my work in on-device speech, gesture interfaces and web applications.',
+  cover = '/images/portfolio.png',
+  project,
+} = Astro.props
+const imageUrl = Astro.site ? new URL(cover, Astro.site).href : cover
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href
+const author = {
+  '@type': 'Person', name: 'Samadrito Ghosh', url: Astro.site?.href, sameAs: [github],
+  jobTitle: 'Software developer', homeLocation: { '@type':'City', name:'Kolkata' },
+}
+const structured = {
+  '@context': 'https://schema.org',
+  url: canonical, description,
+  ...(project ? {
+    '@type': 'SoftwareSourceCode', name: project.name, codeRepository: project.repo,
+    programmingLanguage: project.platform === 'macOS' ? 'Swift' : 'TypeScript', author,
+  } : {
+    '@type': 'ProfilePage', name: title, mainEntity: author,
+  }),
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Samadrito Ghosh" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1b1a" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Resolve saved preferences before the stylesheet paints the first frame.
+      try {
+        const saved = localStorage.getItem('appearance')
+        if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved
+      } catch {}
+    </script>
+    <meta property="og:title" content={title} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g,'\\u003c')} />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="/" aria-label="Samadrito Ghosh home">
+        <img src="/mark.svg" width="40" height="36" alt="" />
+      </a>
+      <nav aria-label="Main">
+        <a href="/#projects">Projects</a>
+        <a href="/#about">About</a>
+        <a class="pill outline" href="#contact">Get in touch <Icon name="up-right" size={16}/></a>
+        <Appearance />
+      </nav>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="wrap" id="contact">
+      <div class="contact">
+        <h2>Get in touch</h2>
+        <div class="email">
+          <a href={`mailto:${email}`}>{email}<Icon name="up-right" size={24}/></a>
+          <button class="circle copy-email" hidden aria-label="Copy email address" title="Copy email address" data-email={email}>
+            <Icon name="copy" size={16}/><Icon name="check" size={16}/>
+          </button>
+          <span class="copy-status" role="status"></span>
+        </div>
+      </div>
+      <div class="baseline">
+        <small>© {new Date().getFullYear()} Samadrito Ghosh</small>
+        <a href={github} target="_blank" rel="noopener">GitHub <Icon name="up-right" size={15}/></a>
+        <a href="#top">Back to top <Icon name="up" size={16}/></a>
+      </div>
+    </footer>
+    <script>
+      const copy = document.querySelector<HTMLButtonElement>('.copy-email')!
+      const status = document.querySelector<HTMLElement>('.copy-status')!
+      let timeout: number
+      if (navigator.clipboard) {
+        copy.hidden = false
+        copy.addEventListener('click', async () => {
+          clearTimeout(timeout)
+          try {
+            await navigator.clipboard.writeText(copy.dataset.email!)
+            status.textContent = 'Email copied'
+            copy.classList.add('copied')
+          } catch {
+            status.textContent = 'Select the address to copy it'
+          }
+          timeout = window.setTimeout(() => {
+            copy.classList.remove('copied')
+            status.textContent = ''
+          }, 2200)
+        })
+      }
+    </script>
+  </body>
+</html>

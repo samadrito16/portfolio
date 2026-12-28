@@ -1,0 +1,86 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import Cover from '../../components/Cover.astro'
+import Film from '../../components/Film.astro'
+import ProductMark from '../../components/ProductMark.astro'
+import Dictation from '../../components/launch/Dictation.astro'
+import Gestures from '../../components/launch/Gestures.astro'
+import Coding from '../../components/launch/Coding.astro'
+import Calling from '../../components/launch/Calling.astro'
+import { projects } from '../../data/projects'
+import '../../styles/demos.css'
+import '../../styles/launch.css'
+
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[(index+1) % projects.length] },
+  }))
+}
+
+const { project, next } = Astro.props
+const {name, repo, slug, stack} = project
+const Experience = { justspeak: Dictation, extratouch: Gestures, codewise: Coding, iconnect: Calling }[slug]
+const release = 'release' in project ? project.release : null
+const destination = release ? repo + '/releases/tag/' + release : repo + (slug==='iconnect' ? '#run-locally' : '#getting-started')
+---
+<Site title={`${name} — Samadrito Ghosh`} description={project.intro} cover={`/images/${slug}.webp`} project={project}>
+  <noscript><style is:inline>#demo, .demo-jump,.requires-js {display:none!important}</style></noscript>
+  <article class:list={['launch',slug]}>
+    <div class="subnav">
+      <a class="back" href="/#projects"><Icon name="left" size={17}/> All projects</a>
+      <a class="detail-jump" href="#overview">Overview</a>
+      <a class="detail-jump" href="#engineering">Engineering</a>
+      <a class="source" href={repo} target="_blank" rel="noopener"><Icon name="github" size={17}/>GitHub<Icon name="up-right" size={14}/></a>
+    </div>
+    <div class="launch-hero" id="overview">
+      <div class="headline">
+        <h1><span aria-hidden="true"><ProductMark slug={slug}/></span>{name}</h1>
+        <p>{project.intro}</p>
+        <div class="links">
+          {release && <a class="pill" href={destination} rel="noopener" target="_blank" aria-label={`Get ${name} for Mac`}>
+            <span>Get <span class="release-name">{name} </span>for Mac</span><Icon name="up-right" size={16}/>
+          </a>}
+          <a href="#demo" class:list={['demo-jump',release?'text-link':'pill']}>Try demo <Icon name="down" size={17}/></a>
+          {!release && <a class="text-link" href={destination} rel="noopener" target="_blank">Run locally<Icon name="up-right" size={16}/></a>}
+        </div>
+        {release && <small>Apple silicon · macOS 26+ · {release}</small>}
+      </div>
+      <div class="stage">
+        <img class="backdrop" width="1672" height="941" src={`/images/${slug}.webp`} alt=""/>
+        <Film project={project}/>
+      </div>
+    </div>
+    <Experience project={project}/>
+    <section id="engineering" class="engineering">
+      <div class="engineering-intro">
+        <h2>Engineering notes</h2>
+        <ul>{stack.map(tool => <li>{tool}</li>)}</ul>
+      </div>
+      <div class="notes">
+        {project.details.map(([heading, copy],i) =>
+          <details open={i===0}>
+            <summary><span>{heading}</span><Icon name="plus" size={22}/></summary>
+            <p>{copy}</p>
+          </details>
+        )}
+        <a href={repo + project.source} class="text-link" target="_blank" rel="noopener">{project.sourceLabel} <Icon name="up-right"/></a>
+      </div>
+    </section>
+    <section class="download">
+      <div>
+        <h2>{release ? name+' for Mac' : 'Run '+name+' locally'}</h2>
+        {release ?
+          <p>Requires macOS 26 or later on Apple silicon{slug==='extratouch' ? ' and a built-in or Magic Trackpad' : ''}. {slug==='justspeak' ? 'This GitHub build is not notarized by Apple.' : 'This release uses an ad hoc signature.'}</p>
+          : <p>{slug==='iconnect' ? 'Start a room in the local emulator before connecting Firebase and Cloudflare.' : 'Set up the editor, database and local server with the project’s getting started guide.'}</p>}
+      </div>
+      <a href={destination} class="pill" target="_blank" rel="noopener">{release ? 'View release '+release : 'Setup guide'} <Icon name="up-right" size={16}/></a>
+    </section>
+  </article>
+  <a class="next" href={`/projects/${next.slug}/`}>
+    <Cover project={next}/>
+    <div>Next project<h2>{next.name}</h2></div>
+    <Icon name="right" size={32}/>
+  </a>
+</Site>

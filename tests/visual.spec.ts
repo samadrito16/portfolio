@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test'
+
+test('compare portfolio views', async ({page}, info) => {
+  const capture = (key: string) => info.outputPath(key+'.png')
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.emulateMedia({colorScheme:'dark'})
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const slide = (await page.locator('.slide:visible').boundingBox())!
+  const clip = { x:0,y:0,width:page.viewportSize()!.width,height:Math.ceil(slide.y+slide.height+40) }
+  await page.screenshot({path:capture('home'), fullPage:true})
+  await page.screenshot({path:capture('preview-dark'), fullPage:true, clip})
+  for (const key of ['call','dictate','review']) {
+    await page.locator('#featured').screenshot({path:capture(key)})
+    await page.getByRole('button',{name:'Next product'}).click()
+  }
+  await page.emulateMedia({colorScheme:'light'})
+  await page.mouse.move(0,0)
+  await page.evaluate(() => window.scrollTo(0,0))
+  await page.screenshot({path:capture('light'), fullPage:true})
+  await page.screenshot({path:capture('preview'), fullPage:true, clip})
+  for (const slug of ['justspeak','extratouch','codewise','iconnect']) {
+    await page.emulateMedia({colorScheme:slug==='extratouch'||slug==='codewise'?'dark':'light'})
+    await page.goto('/projects/'+slug+'/')
+    await page.evaluate(() => document.fonts.ready)
+    await page.screenshot({path:capture(slug), fullPage:true})
+  }
+  expect(errors).toEqual([])
+})

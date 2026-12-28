@@ -1,0 +1,67 @@
+---
+import Room from '../demos/Room.astro'
+import type { Project } from '../../data/projects'
+interface Props { project: Project }
+const { project } = Astro.props
+---
+<section class="chapter longform">
+  <div class="section-intro">
+    <h2>Four faces and a shared screen</h2>
+    <p>{project.story}</p>
+  </div>
+  <div class="walkthrough">
+    <div>
+      <div class="illustration" aria-hidden="true">
+        <div class="code">{[2,6,4,8].map(n => <span>{n}</span>)}</div>
+      </div>
+      <h3>Invite</h3>
+      <p>Share a room link or a four-digit Team code. Friends can join from a browser.</p>
+    </div>
+    <div>
+      <div class="illustration" aria-hidden="true">
+        <div class="portraits">{[0,1,2,3].map(i => <span style={`--pos:${i%2*100}% ${Math.floor(i/2)*100}%`}></span>)}</div>
+      </div>
+      <h3>Meet</h3>
+      <p>See who’s in the room and talk face to face. Keep links and shared files in the conversation.</p>
+    </div>
+    <div>
+      <div class="illustration" aria-hidden="true">
+        <svg viewBox="0 0 214 110" stroke="currentColor" fill="none" stroke-width="2.6">
+          <rect x="32" y="4" width="150" height="90" rx="10"/>
+          <path d="M82 106h50M107 74V25m-21 21 21-21 21 21"/>
+        </svg>
+      </div>
+      <h3>Present</h3>
+      <p>Share a window while keeping everyone in view. Pass the presentation to someone else when you’re done.</p>
+    </div>
+  </div>
+</section>
+<section id="demo" class="chapter flip">
+  <div class="explanation">
+    <span class="eyebrow">Interactive diagram</span>
+    <h2>{project.title}</h2>
+    <p>{project.demo}</p>
+    <p class="caption">This example illustrates the connections in a room. Your camera and microphone stay off.</p>
+  </div>
+  <div class="demo iconnect"><Room/></div>
+</section>
+<style>
+  .walkthrough { display: grid; grid-template-columns: repeat(3,1fr); gap: var(--gap) }
+  .walkthrough p { margin-top: 10px; font-size: clamp(16px,1.23vw,19px) }
+  .illustration { display: grid; place-items: center; margin-bottom: 24px; aspect-ratio: 1.86; background: var(--tint); color: var(--brand); border-radius: 14px; container-type: inline-size }
+  .code,.portraits { display: flex; align-items: center; justify-content: center }
+  .code { gap: 1.6cqw }
+  .code span { display: grid; place-items: center; background: var(--panel); width: 13.5cqw; height: 17cqw; border-radius: 2.7cqw; font-size: 8cqw; font-weight: 500; box-shadow: 0 .5cqw 2cqw #00312d0c }
+  .portraits span { display: block; width: 21cqw; height: 21cqw; background: url('/images/participants.webp') var(--pos)/200% 200%; border: 1cqw solid var(--panel); border-radius: 50%; transition: transform .35s }
+  .portraits span::before { content:''; display: block; width: 100%; height: 100%; background: url('/images/participants.webp') var(--pos)/200% 200%; transform: scaleX(1.5); clip-path: ellipse(33.3% 50%) }
+  .portraits span + span { margin-left: -4.5cqw }
+  .portraits span:hover { transform: translateY(-2cqw) }
+  .illustration svg { width: 47% }
+  @media(max-width:760px) {
+    .walkthrough { grid-template-columns: 1fr; gap: 25px }
+    .walkthrough>div { display: grid; grid-template-columns: 30% auto; column-gap: 16px; align-items: center }
+    .illustration { margin-bottom: 0; aspect-ratio: 1; grid-row: span 2 }
+    .walkthrough p { font-size: 15px; margin-top: 6px }
+    .walkthrough h3 { font-size: 21px }
+  }
+</style>

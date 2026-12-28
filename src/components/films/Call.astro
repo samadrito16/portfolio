@@ -1,0 +1,57 @@
+---
+import Icon from '../Icon.astro'
+---
+<div class="call window">
+  <div class="status"><span></span>Design review <b>4 participants</b></div>
+  <div class="room">
+    <div class="shared">
+      <small>Studio Notes &nbsp; / &nbsp; 01</small>
+      <strong>Shape<br/>studies.</strong>
+      <svg viewBox="0 0 240 270" fill="none" stroke="currentColor" stroke-width="1.8">
+        {Array.from({length: 34},(_,i) => <ellipse cx="120" cy="135" rx="98" ry="48" transform={`rotate(${i*4+22} 120 135) translate(0 ${20*Math.sin(i/8)})`}/>)}
+      </svg>
+    </div>
+    {['Anya','Noah','Kai','Eva'].map((name, i) =>
+      <div class="tile" style={`--i:${i};--x:${i%2*100}%;--y:${i>1?100:0}%;--left:${(i%2)*50.6}%;--top:${Math.floor(i/2)*51}%`}>
+        <div class="photo"></div>
+        <span>{name}</span>
+      </div>
+    )}
+  </div>
+  <div class="bar">
+    {(['mic','camera','share','hangup'] as const).map(icon => <i><Icon name={icon}/></i>)}
+  </div>
+</div>
+<style>
+  .call { background: linear-gradient(150deg,#183530,#12201eee 52%,#12221ee8); color: #fff; height: 100%; padding: 0 2.1%; display: grid; grid-template-rows: 11% 74% 15% }
+  .status { display: flex; align-items: center; gap: 1.35cqw; font-size: 2.65cqw; font-weight: 520; letter-spacing: -.01em }
+  .status span { width: 1.45cqw; height: 1.45cqw; border-radius: 50%; background: #7cf9be }
+  b { margin-left: auto; font-weight: 400; color: #c1d3cc; font-size: 2.4cqw }
+  .room { position: relative }
+  .shared { background: #e2f4d6; color: #103d32; position: absolute; inset: 0 24% 0 0; border-radius: 1.6cqw; overflow: hidden; padding: 5.5% 3.9%; display: flex; flex-direction: column; justify-content: space-between; transform-origin: 0 50% }
+  .shared svg { position: absolute; height: 94%; width: 58%; top: 3%; right: -1%; transform: rotate(-15deg) }
+  .shared strong { letter-spacing: -.065em; line-height: .96; font-weight: 530; font-size: 8cqw }
+  .shared small { font-size: 2.35cqw; font-weight: 520 }
+  .tile { width: 22.6%; height: 23.5%; left: 77.4%; top: calc(var(--i)*25.5%); border-radius: 1.6cqw; overflow: hidden; position: absolute; background: #37504b }
+  .photo { position: absolute; inset: 0; background: url('/images/participants.webp') var(--x) var(--y) / 200% 200%; transform: scale(1.03,1.27) }
+  .tile span { position: absolute; bottom: 1.3cqw; left: 1.5cqw; font-size: 2.2cqw; background: #0008; padding: .3cqw 1.1cqw; border-radius: .8cqw; opacity: 0 }
+  .bar { display: flex; justify-content: center; align-items: center; gap: 2% }
+  i { display: grid; place-items: center; width: 7.2cqw; height: 7.2cqw; border-radius: 50%; background: #ffffff24 }
+  i:nth-child(3) { background: #b6f9d9; color: #173b32 }
+  i:last-child { background: #de5246; width: 10cqw; border-radius: 6cqw }
+  .bar :global(svg) { width: 3.6cqw; height: 3.6cqw }
+  :global([data-rolling]) .tile { animation: join .62s cubic-bezier(.2,.85,.3,1) calc(var(--i) * .46s) both, move 1s cubic-bezier(.7,0,.15,1) 2.55s backwards }
+  :global([data-rolling]) .tile:nth-child(2) { animation-delay: -.62s, 2.55s }
+  :global([data-rolling]) .status b { animation: count .36s ease-out 1.7s backwards }
+  @keyframes count { from { opacity: 0 } }
+  :global([data-rolling]) .tile span { animation: label 3s linear both }
+  :global([data-rolling]) .shared { animation: present .9s cubic-bezier(.2,.8,.25,1) 2.92s backwards }
+  :global([data-rolling]) .shared svg { animation: rotate 1.38s ease-out 3.38s backwards }
+  :global([data-rolling]) i:nth-child(3) { animation: highlight 2.76s ease-in-out backwards }
+  @keyframes join { from { opacity: 0; transform: translateY(3cqw) scale(.9) } to { opacity: 1; transform: none } }
+  @keyframes move { from { left: var(--left); top: var(--top); width: 49.4%; height: 49% } }
+  @keyframes label { 0%,86% { opacity: 1 } to { opacity: 0 } }
+  @keyframes present { from { opacity: 0; transform: translateX(-6%) scale(.86) } }
+  @keyframes rotate { from { opacity: 0; transform: rotate(-62deg) scale(.6) } }
+  @keyframes highlight { 0%,78% { color: white; background: #ffffff24 } 86% { transform: scale(1.21) } }
+</style>

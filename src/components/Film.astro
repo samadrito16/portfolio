@@ -1,0 +1,41 @@
+---
+import Call from './films/Call.astro'
+import Dictation from './films/Dictation.astro'
+import Review from './films/Review.astro'
+import Trackpad from './films/Trackpad.astro'
+import Icon from './Icon.astro'
+import type { Project } from '../data/projects'
+
+interface Props { project: Project }
+const {name,slug} = Astro.props.project
+const films = {
+  iconnect: [Call,'Four people join a call and share a presentation with all cameras still visible.'],
+  justspeak: [Dictation,'Dictation fills a message draft with Bengali text and English words.'],
+  codewise: [Review,'A reviewer finds and annotates an off-by-one error in a loop.'],
+  extratouch: [Trackpad,'A check mark drawn on the trackpad triggers the Open Notes shortcut.'],
+} as const
+const [Illustration,caption] = films[slug]
+---
+<figure class="film" data-film={name}>
+  <div class="film-art" role="img" aria-label={`${name} preview. ${caption}`}>
+    <div aria-hidden="true" class="scene"><Illustration /></div>
+  </div>
+  <button hidden class="film-toggle circle">
+    <Icon name="pause" size={16}/><Icon name="play" size={16}/><Icon name="replay" size={17}/>
+  </button>
+</figure>
+<script>
+  import { setupFilm } from '../scripts/films'
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach(setupFilm)
+</script>
+<style>
+  .film-art { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 1.46 }
+  .scene { position: absolute; inset: 0; pointer-events: none; user-select: none }
+  .film :global(.window) { border-radius: 3.5cqw; box-shadow: 0 2.2cqw 6cqw -1.8cqw #0008, inset 0 0 0 1px #ffffff47; overflow: hidden }
+  .film-toggle { position: absolute; bottom: 18px; right: 18px; color: white; border-color: #ffffff60; background: #0005; backdrop-filter: blur(12px) }
+  .film-toggle:hover { border-color: #fff; background: #0008 }
+  .film-toggle:focus-visible { outline-color: white }
+  .film-toggle :global(svg) { display: none }
+  .film-toggle[data-action=pause] :global(.icon-pause), .film-toggle[data-action=play] :global(.icon-play), .film-toggle[data-action=replay] :global(.icon-replay) { display: block }
+  @media (max-width:760px) { .film-toggle { bottom: 12px; right: 14px } }
+</style>

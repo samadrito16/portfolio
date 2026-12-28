@@ -1,0 +1,78 @@
+---
+import Touch from '../demos/Touch.astro'
+import Icon from '../Icon.astro'
+import type { Project } from '../../data/projects'
+interface Props { project: Project }
+const {project} = Astro.props
+---
+<section class="chapter">
+  <div class="explanation">
+    <span class="eyebrow">Trackpad layout</span>
+    <h2>Hold one key to reveal a second layout</h2>
+    <p>{project.story}</p>
+    <p class="caption requires-js">Try the buttons and sliders in this example. They only affect the preview.</p>
+  </div>
+  <div class="surface requires-js">
+    <div class="top-row requires-js">
+      {['Copy','Paste','Undo','Find'].map(label =>
+        <button data-shortcut={label}>{label}</button>
+      )}
+    </div>
+    <div class="side requires-js"><Icon name="sound"/><input type="range" value="36" aria-label="Preview volume" /></div>
+    <div class="middle">
+      <span class="response" role="status">Draw pad</span>
+      <svg viewBox="0 0 190 82" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+        <path d="M12 55Q75 -29 100 21T81 55T178 27"/>
+      </svg>
+      <a href="#demo" class="demo-jump">Draw a gesture <Icon name="down" size={15}/></a>
+    </div>
+    <div class="side requires-js"><Icon name="sun"/><input type="range" value="75" aria-label="Preview brightness"/></div>
+  </div>
+  <noscript><p>The top row holds shortcuts for Copy, Paste, Undo and Find. The left and right edges control volume and brightness. The space in between is a drawing pad.</p></noscript>
+</section>
+<section id="demo" class="chapter flip">
+  <div class="explanation">
+    <span class="eyebrow">Gesture matching</span>
+    <h2>{project.title}</h2>
+    <p>{project.demo}</p>
+    <p class="caption">The preview compares one path at a time. In the Mac app, you can save three examples of a gesture and assign it to an action.</p>
+  </div>
+  <div class="demo extratouch"><Touch/></div>
+</section>
+<script>
+  const message = document.querySelector<HTMLElement>('.response')!
+  const surface = document.querySelector<HTMLElement>('.surface')!
+  const example = {
+    Copy:'Copy · ⌘ C', Paste:'Paste · ⌘ V', Undo:'Undo · ⌘ Z', Find:'Find · ⌘ F',
+  }
+  surface.querySelectorAll<HTMLButtonElement>('[data-shortcut]').forEach(button => {
+    button.addEventListener('click', () => {
+      message.textContent = example[button.dataset.shortcut as keyof typeof example]
+    })
+  })
+  surface.querySelectorAll('input').forEach((slider, index) => {
+    slider.addEventListener('input', () => {
+      message.textContent = (index === 0 ? 'Volume ' : 'Brightness ') + slider.value + '%'
+      surface.style.setProperty(index === 0 ? '--width' : '--glow', index === 0 ? 2 + Number(slider.value) * .05 + 'px' : slider.value+'%')
+    })
+  })
+</script>
+<style>
+  .surface { --glow:75%; display: grid; grid-template-columns: 14% 1fr 14%; grid-template-rows: auto 1fr; gap: 9px; padding: 12px; border-radius: 24px; border: 1px solid var(--outline); background: var(--tint); aspect-ratio: 1.8 }
+  .top-row { grid-column: 1/-1; display:grid; grid-template-columns: repeat(4,1fr); gap: 9px }
+  .top-row button, .side, .middle { border-radius: 12px; border: 1px solid var(--line); background-color: var(--panel); display: grid; place-items: center }
+  .top-row button { font-size: 15px; min-height: clamp(44px,4.2vw,60px); transition: color .2s, background .2s }
+  .top-row button:is(:hover,:focus-visible) { color: var(--paper); background: var(--brand) }
+  .middle { grid-column: 2; padding: 18px 0; gap: 9px; text-align: center; background: color-mix(in srgb,var(--panel) var(--glow),var(--tint)) }
+  .middle svg { max-width: 62%; width: 180px; color: var(--brand); stroke-width: var(--width,4px) }
+  .middle a { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--brand) }
+  .response { font-weight: 530; font-size: clamp(16px,1.42vw,22px); letter-spacing: -.03em }
+  .side { grid-template-rows: auto 1fr; gap: 14px; padding: 18px 0 }
+  input { accent-color: var(--brand); writing-mode: vertical-lr; direction: rtl; cursor: ns-resize; min-height: 92px; height: 100%; width: 100%; margin: 0 }
+  @media (max-width:600px) {
+    .surface { aspect-ratio: auto; padding: 7px; border-radius: 16px }
+    .surface,.top-row { gap: 5px }
+    .top-row button,.middle a { font-size: 13px }
+    .middle { padding: 12px 0 }
+  }
+</style>
