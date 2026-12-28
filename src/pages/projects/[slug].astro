@@ -9,6 +9,7 @@ import Gestures from '../../components/launch/Gestures.astro'
 import Coding from '../../components/launch/Coding.astro'
 import Calling from '../../components/launch/Calling.astro'
 import { projects } from '../../data/projects'
+import { withBase } from '../../utils/url'
 import '../../styles/demos.css'
 import '../../styles/launch.css'
 
@@ -29,12 +30,12 @@ const destination = release ? repo + '/releases/tag/' + release : repo + (slug==
   <noscript><style is:inline>#demo, .demo-jump,.requires-js {display:none!important}</style></noscript>
   <article class:list={['launch',slug]}>
     <div class="subnav">
-      <a class="back" href="/#projects"><Icon name="left" size={17}/> All projects</a>
+      <a class="back" href={withBase('/#projects')}><Icon name="left" size={17}/> All projects</a>
       <a class="detail-jump" href="#overview">Overview</a>
       <a class="detail-jump" href="#engineering">Engineering</a>
       <a class="source" href={repo} target="_blank" rel="noopener"><Icon name="github" size={17}/>GitHub<Icon name="up-right" size={14}/></a>
     </div>
-    <div class="launch-hero" id="overview">
+    <div class="launch-hero" id="overview" style={slug === 'codewise' ? `--hero-bg: url(${withBase('/images/codewise.webp')})` : undefined}>
       <div class="headline">
         <h1><span aria-hidden="true"><ProductMark slug={slug}/></span>{name}</h1>
         <p>{project.intro}</p>
@@ -48,7 +49,7 @@ const destination = release ? repo + '/releases/tag/' + release : repo + (slug==
         {release && <small>Apple silicon · macOS 26+ · {release}</small>}
       </div>
       <div class="stage">
-        <img class="backdrop" width="1672" height="941" src={`/images/${slug}.webp`} alt=""/>
+        <img class="backdrop" width="1672" height="941" src={withBase(`/images/${slug}.webp`)} alt=""/>
         <Film project={project}/>
       </div>
     </div>
@@ -78,7 +79,7 @@ const destination = release ? repo + '/releases/tag/' + release : repo + (slug==
       <a href={destination} class="pill" target="_blank" rel="noopener">{release ? 'View release '+release : 'Setup guide'} <Icon name="up-right" size={16}/></a>
     </section>
   </article>
-  <a class="next" href={`/projects/${next.slug}/`}>
+  <a class="next" href={withBase(`/projects/${next.slug}/`)}>
     <Cover project={next}/>
     <div>Next project<h2>{next.name}</h2></div>
     <Icon name="right" size={32}/>

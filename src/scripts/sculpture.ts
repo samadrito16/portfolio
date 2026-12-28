@@ -1,3 +1,5 @@
+import { withBase } from '../utils/url'
+
 // A trefoil knot swept by a varying circle. The same seeds give a stable first frame.
 function makeCloud() {
   const { cos, sin, PI } = Math
@@ -35,7 +37,7 @@ export function initSculpture(root: HTMLElement) {
   const context = canvas.getContext('2d')
   if (!context) {
     const still = new Image()
-    still.src = '/images/knot.webp'
+    still.src = withBase('/images/knot.webp')
     still.className = 'still'
     still.alt = ''
     canvas.replaceWith(still)

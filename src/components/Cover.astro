@@ -1,12 +1,13 @@
 ---
 import ProductMark from './ProductMark.astro'
 import type { Project } from '../data/projects'
+import { withBase } from '../utils/url'
 interface Props { project: Project; eager?: boolean }
 const {project, eager} = Astro.props
 const {name, slug} = project
 ---
 <div class="cover" aria-hidden="true">
-  <img width="1672" height="941" src={`/images/${slug}.webp`} alt="" loading={eager ? 'eager' : 'lazy'} />
+  <img width="1672" height="941" src={withBase(`/images/${slug}.webp`)} alt="" loading={eager ? 'eager' : 'lazy'} />
   <div class="wordmark">
     <ProductMark slug={slug}/>
     {name}

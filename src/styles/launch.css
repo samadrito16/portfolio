@@ -33,7 +33,7 @@
 .extratouch .stage { order: -1; aspect-ratio: 1.22 }
 .extratouch .launch-hero { grid-template-columns: 50% 45% }
 .codewise .launch-hero { position: relative; isolation: isolate; background: #191919; grid-template-columns: 45% 50%; gap: 5%; padding: 6.6% 5.3%; border-radius: 18px; overflow: hidden; margin-top: 36px; --ink:#fafaf9; --paper:#171717; --action-hover:#dfdfdc; --muted:#e8e8e7; color: var(--ink) }
-.codewise .launch-hero::before { content:''; position:absolute; inset:0; background: linear-gradient(105deg, #050506b3, #16161730), url('/images/codewise.webp') center / cover; z-index: -1 }
+.codewise .launch-hero::before { content:''; position:absolute; inset:0; background: linear-gradient(105deg, #050506b3, #16161730), var(--hero-bg) center / cover; z-index: -1 }
 .codewise .headline h1 { font-size: clamp(52px,5.1vw,78px) }
 .codewise .headline h1 span { color: inherit }
 .codewise .stage { position: static; background: none; overflow: visible; aspect-ratio: auto; isolation: auto }

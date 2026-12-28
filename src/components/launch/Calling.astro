@@ -1,6 +1,7 @@
 ---
 import Room from '../demos/Room.astro'
 import type { Project } from '../../data/projects'
+import { withBase } from '../../utils/url'
 interface Props { project: Project }
 const { project } = Astro.props
 ---
@@ -19,7 +20,7 @@ const { project } = Astro.props
     </div>
     <div>
       <div class="illustration" aria-hidden="true">
-        <div class="portraits">{[0,1,2,3].map(i => <span style={`--pos:${i%2*100}% ${Math.floor(i/2)*100}%`}></span>)}</div>
+        <div class="portraits" style={`--participants: url(${withBase('/images/participants.webp')})`}>{[0,1,2,3].map(i => <span style={`--pos:${i%2*100}% ${Math.floor(i/2)*100}%`}></span>)}</div>
       </div>
       <h3>Meet</h3>
       <p>See who’s in the room and talk face to face. Keep links and shared files in the conversation.</p>
@@ -52,8 +53,8 @@ const { project } = Astro.props
   .code,.portraits { display: flex; align-items: center; justify-content: center }
   .code { gap: 1.6cqw }
   .code span { display: grid; place-items: center; background: var(--panel); width: 13.5cqw; height: 17cqw; border-radius: 2.7cqw; font-size: 8cqw; font-weight: 500; box-shadow: 0 .5cqw 2cqw #00312d0c }
-  .portraits span { display: block; width: 21cqw; height: 21cqw; background: url('/images/participants.webp') var(--pos)/200% 200%; border: 1cqw solid var(--panel); border-radius: 50%; transition: transform .35s }
-  .portraits span::before { content:''; display: block; width: 100%; height: 100%; background: url('/images/participants.webp') var(--pos)/200% 200%; transform: scaleX(1.5); clip-path: ellipse(33.3% 50%) }
+  .portraits span { display: block; width: 21cqw; height: 21cqw; background: var(--participants) var(--pos)/200% 200%; border: 1cqw solid var(--panel); border-radius: 50%; transition: transform .35s }
+  .portraits span::before { content:''; display: block; width: 100%; height: 100%; background: var(--participants) var(--pos)/200% 200%; transform: scaleX(1.5); clip-path: ellipse(33.3% 50%) }
   .portraits span + span { margin-left: -4.5cqw }
   .portraits span:hover { transform: translateY(-2cqw) }
   .illustration svg { width: 47% }

@@ -3,6 +3,7 @@ import Icon from './Icon.astro'
 import Film from './Film.astro'
 import ProductMark from './ProductMark.astro'
 import { projects } from '../data/projects'
+import { withBase } from '../utils/url'
 const order = ['iconnect','justspeak','codewise'] as const
 const lineup = order.map(slug => projects.find(project => project.slug === slug)!)
 const headlines = {
@@ -23,13 +24,13 @@ const headlines = {
   </div>
   {lineup.map((project,i) =>
     <article class:list={['slide',project.slug]} aria-label={project.name} aria-roledescription="slide" hidden={i!==0}>
-      <img class="landscape" src={`/images/${project.slug}.webp`} alt="" width="1672" height="941" loading={i===0 ? 'eager' : 'lazy'}/>
+      <img class="landscape" src={withBase(`/images/${project.slug}.webp`)} alt="" width="1672" height="941" loading={i===0 ? 'eager' : 'lazy'}/>
       <div class="feature-copy">
         <h3><ProductMark slug={project.slug}/>{project.name}</h3>
         <p>{headlines[order[i]]}</p>
         <div class="product-links">
-          <a class="pill" href={`/projects/${project.slug}/`}>Explore {project.name} <Icon name="right" size={17}/></a>
-          <a class="text-link demo-link" href={`/projects/${project.slug}/#demo`}>Try demo <Icon name="up-right" size={15}/></a>
+          <a class="pill" href={withBase(`/projects/${project.slug}/`)}>Explore {project.name} <Icon name="right" size={17}/></a>
+          <a class="text-link demo-link" href={withBase(`/projects/${project.slug}/#demo`)}>Try demo <Icon name="up-right" size={15}/></a>
         </div>
       </div>
       <Film project={project} />

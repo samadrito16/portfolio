@@ -4,6 +4,7 @@ import Site from '../layouts/Site.astro'
 import Icon from '../components/Icon.astro'
 import Cover from '../components/Cover.astro'
 import { github, projects } from '../data/projects'
+import { withBase } from '../utils/url'
 ---
 <Site>
   <section class="intro" aria-labelledby="name">
@@ -19,7 +20,7 @@ import { github, projects } from '../data/projects'
     </div>
     <div class="sculpture">
       <canvas aria-hidden="true" width="1200" height="1000"></canvas>
-      <noscript><img class="still" src="/images/knot.webp" width="1200" height="1000" alt="" /></noscript>
+      <noscript><img class="still" src={withBase('/images/knot.webp')} width="1200" height="1000" alt="" /></noscript>
       <button class="circle motion" hidden aria-label="Pause animation">
         <Icon name="pause" size={15}/><Icon name="play" size={15}/>
       </button>
@@ -39,7 +40,7 @@ import { github, projects } from '../data/projects'
     <ul class="projects" data-layout="grid">
       {projects.map((project) =>
         <li>
-          <a class="project" href={`/projects/${project.slug}/`}>
+          <a class="project" href={withBase(`/projects/${project.slug}/`)}>
             <Cover project={project} />
             <div class="caption">
               <h3>{project.name}</h3>
@@ -57,7 +58,7 @@ import { github, projects } from '../data/projects'
     <div>
       <p>I’m Samadrito, a computer science student in Kolkata. I build native Mac apps in Swift and web apps in TypeScript.</p>
       <p>Two of my projects started with small questions. Could I dictate a message that switches between Bengali and English? Could I turn the edge of my trackpad into a volume slider?</p>
-      <p>Those questions became <a href="/projects/justspeak/">JustSpeak</a> and <a href="/projects/extratouch/">ExtraTouch</a>. Both explore how much a Mac can do locally, right where I’m already working.</p>
+      <p>Those questions became <a href={withBase('/projects/justspeak/')}>JustSpeak</a> and <a href={withBase('/projects/extratouch/')}>ExtraTouch</a>. Both explore how much a Mac can do locally, right where I’m already working.</p>
     </div>
   </section>
 </Site>
