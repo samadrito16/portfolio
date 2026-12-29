@@ -19,6 +19,12 @@ import { withBase } from '../../utils/url'
       </div>
     )}
   </div>
+  <div class="join-card">
+    <span>Join design review</span>
+    <div>{['2','6','4','8'].map(n=><strong>{n}</strong>)}</div>
+    <small>Connecting to the room</small>
+  </div>
+  <div class="message"><Icon name="file"/><div>Shape studies.pdf<small>Shared with everyone</small></div><Icon name="check"/></div>
   <div class="bar">
     {(['mic','camera','share','hangup'] as const).map(icon => <i><Icon name={icon}/></i>)}
   </div>
@@ -41,18 +47,30 @@ import { withBase } from '../../utils/url'
   i:nth-child(3) { background: #b6f9d9; color: #173b32 }
   i:last-child { background: #de5246; width: 10cqw; border-radius: 6cqw }
   .bar :global(svg) { width: 3.6cqw; height: 3.6cqw }
-  :global([data-rolling]) .tile { animation: join .62s cubic-bezier(.2,.85,.3,1) calc(var(--i) * .46s) both, move 1s cubic-bezier(.7,0,.15,1) 2.55s backwards }
-  :global([data-rolling]) .tile:nth-child(2) { animation-delay: -.62s, 2.55s }
-  :global([data-rolling]) .status b { animation: count .36s ease-out 1.7s backwards }
-  @keyframes count { from { opacity: 0 } }
-  :global([data-rolling]) .tile span { animation: label 3s linear both }
-  :global([data-rolling]) .shared { animation: present .9s cubic-bezier(.2,.8,.25,1) 2.92s backwards }
-  :global([data-rolling]) .shared svg { animation: rotate 1.38s ease-out 3.38s backwards }
-  :global([data-rolling]) i:nth-child(3) { animation: highlight 2.76s ease-in-out backwards }
-  @keyframes join { from { opacity: 0; transform: translateY(3cqw) scale(.9) } to { opacity: 1; transform: none } }
-  @keyframes move { from { left: var(--left); top: var(--top); width: 49.4%; height: 49% } }
-  @keyframes label { 0%,86% { opacity: 1 } to { opacity: 0 } }
-  @keyframes present { from { opacity: 0; transform: translateX(-6%) scale(.86) } }
-  @keyframes rotate { from { opacity: 0; transform: rotate(-62deg) scale(.6) } }
-  @keyframes highlight { 0%,78% { color: white; background: #ffffff24 } 86% { transform: scale(1.21) } }
+  .call { position:relative; --duration:14s }
+  .join-card,.message{position:absolute;opacity:0}
+  .join-card {inset:0;display:grid;align-content:center;justify-items:center;gap:3cqw;background:radial-gradient(ellipse at top right,#245d50,#102623 85%);font-size:4.4cqw}
+  .join-card div{display:flex;gap:1cqw}
+  .join-card strong{display:grid;place-items:center;font-size:6cqw;background:#ffffff18;border-radius:2cqw;width:10cqw;height:12cqw;font-weight:500}
+  .join-card small{font-size:3cqw;color:#c6e6df}
+  .message{left:5%;top:16%;background:#102e29;color:white;display:flex;align-items:center;gap:2cqw;font-size:3.5cqw;line-height:1.4;box-shadow:0 1cqw 6cqw #1236;border-radius:2cqw;padding:2.5cqw 3cqw}
+  .message :global(svg){width:5cqw;height:5cqw;color:#a3f5cf}
+  .message small{display:block;font-size:2.7cqw;color:#b2d8cc}
+  :global([data-rolling]) .join-card{animation:invite var(--duration) ease infinite;z-index:2}
+  :global([data-rolling]) .tile{animation:arrive var(--duration) ease-in-out calc(var(--i)*.18s) infinite, present var(--duration) cubic-bezier(.7,0,.18,1) infinite}
+  :global([data-rolling]) .status b{animation:count var(--duration) infinite}
+  :global([data-rolling]) .tile span{animation:labels var(--duration) ease infinite}
+  :global([data-rolling]) .shared{animation:deck var(--duration) cubic-bezier(.4,0,.2,1) infinite}
+  :global([data-rolling]) .shared svg{animation:spin var(--duration) ease-in-out infinite}
+  :global([data-rolling]) .message{animation:deliver var(--duration) cubic-bezier(.2,.85,.2,1) infinite}
+  :global([data-rolling]) i:nth-child(3){animation:share var(--duration) ease infinite}
+  @keyframes invite{0%,11%,99%,100%{opacity:1;transform:none}16%,94%{opacity:0;transform:scale(1.05)}}
+  @keyframes arrive{0%,10%{opacity:0;transform:translateY(4cqw) scale(.86)}17%,100%{opacity:1;transform:none}}
+  @keyframes present{0%,32%,90%,100%{left:var(--left);top:var(--top);width:49.4%;height:49%}40%,83%{left:77.4%;top:calc(var(--i)*25.5%);width:22.6%;height:23.5%}}
+  @keyframes count{0%,17%,100%{opacity:0}23%,96%{opacity:1}}
+  @keyframes labels{0%,29%,91%,100%{opacity:1}34%,86%{opacity:0}}
+  @keyframes deck{0%,35%,87%,100%{opacity:0;transform:translateX(-12%) scale(.82)}42%,81%{opacity:1;transform:none}}
+  @keyframes spin{0%,36%{transform:rotate(-68deg) scale(.84)}85%,100%{transform:rotate(30deg) scale(1.03)}}
+  @keyframes deliver{0%,60%{opacity:0;transform:translate(-10cqw,-3cqw) scale(.78)}66%,78%{opacity:1;transform:none}82%,100%{opacity:0;transform:translateY(-3cqw)}}
+  @keyframes share{0%,26%,91%,100%{color:white;background:#ffffff24}31%{transform:scale(1.16)}38%,82%{transform:none;background:#b6f9d9;color:#173b32}}
 </style>

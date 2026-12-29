@@ -10,18 +10,24 @@ import '../../styles/scripts.css'
       <div class="bubble">Yes, give me a minute.</div>
     </div>
     <div class="input">
-      <div class="draft" lang="bn">{['আজকের','meeting-এর','link-টা','পাঠিয়ে','দাও।'].map((word,i) =>
-        <span style={`--delay:${.96+i*.62}s`}>{word}</span>
+      <div class="draft" lang="bn">{['আজকের','meeting-এর','link-টা','পাঠিয়ে','দাও।'].map(word =>
+        <span>{word}</span>
       )}<i></i></div>
       <Icon name="up"/>
     </div>
   </div>
+  <div class="ide window">
+    <div class="tab"><Icon name="file"/> DictationCoordinator.swift</div>
+    <code><em>final class</em> DictationCoordinator {String.fromCharCode(123)}<br/>&nbsp;&nbsp;<em>func</em> insertText() {String.fromCharCode(123,125)}<br/>{String.fromCharCode(125)}</code>
+    <div class="command"><span>Update DictationCoordinator.swift</span></div>
+  </div>
+  <div class="local"><span>“Update dictation coordinator dot swift”</span><strong>Developer Mode · On device</strong></div>
   <div class="dictating">
     <Icon name="mic"/>
     <div class="bars">
       {Array.from({length: 28},(_, i) => <i style={`--h:${20 + 50 * Math.sin(i*.52)**2 + 26*Math.cos(i*1.23)**2}%; --n:${i}`}></i>)}
     </div>
-    <span>Benglish</span>
+    <span>Benglish</span><kbd>⌥</kbd>
   </div>
 </div>
 <style>
@@ -43,14 +49,35 @@ import '../../styles/scripts.css'
   .bars { display: flex; align-items: center; gap: .45cqw; height: 6cqw }
   .bars i { display: block; background: #ff8653; border-radius: 1cqw; width: .69cqw; height: var(--h) }
   .dictating span { font: 460 2.86cqw Geist }
-  :global([data-rolling]) .dictating { animation: raise .55s cubic-bezier(.2,.9,.2,1) backwards }
-  :global([data-rolling]) .bars i { animation: listen .37s ease-in-out calc(var(--n) * .015s) 10 alternate backwards }
-  :global([data-rolling]) .draft span { animation: write .42s ease-out var(--delay) backwards }
-  :global([data-rolling]) .draft i { animation: cursor .75s steps(1) 6 }
-  :global([data-rolling]) .input :global(svg) { animation: ready .36s ease-out 3.94s backwards }
-  @keyframes raise { from { opacity: 0; transform: translateY(3cqw) scale(.8) } }
-  @keyframes listen { from { transform: scaleY(.18) } to { transform: scaleY(1.15) } }
-  @keyframes write { from { max-width: 0; padding: 0; opacity: 0 } to { max-width: 24cqw; opacity: 1 } }
-  @keyframes ready { from { background: #b9b3af } 56% { transform: scale(1.14) } }
-  @keyframes cursor { 50% { opacity: 0 } }
+  .voice{position:relative;--duration:14s}
+  kbd{font-size:3.3cqw;line-height:1.4;background:#ffffff21;border-radius:1cqw;padding:0 .9cqw}
+  .ide,.local{position:absolute;opacity:0}
+  .ide{width:97%;top:2%;background:#201e23;color:#fdf5ef;font-size:3.5cqw;padding:3cqw}
+  .tab{display:flex;align-items:center;gap:1.7cqw;color:#ffc282;padding-bottom:2.5cqw;border-bottom:1px solid #ffffff29}
+  .tab :global(svg){width:4cqw;height:4cqw}
+  .ide code{display:block;font:3.33cqw/1.65 ui-monospace,monospace;padding:4cqw 0}
+  em{color:#dfa9ff;font-style:normal}
+  .command{background:#3a353c;padding:2cqw 3cqw;border-radius:1.6cqw}
+  .command span{display:block;white-space:nowrap}
+  .local{bottom:4%;display:grid;text-align:center;background:#231a18;color:white;font-size:3.3cqw;padding:2.2cqw 4cqw;border-radius:6cqw}
+  .local span,.local strong{grid-area:1/1;font-weight:480}
+  .local strong{opacity:0}
+  :global([data-rolling]) .local span{animation:spoken var(--duration) infinite}
+  :global([data-rolling]) .local strong{animation:mode var(--duration) infinite}
+  @keyframes spoken{0%,66%,100%{opacity:1}70%,97%{opacity:0}}
+  @keyframes mode{0%,66%,100%{opacity:0}70%,97%{opacity:1}}
+  :global([data-rolling]) .document,:global([data-rolling]) .dictating {animation:message var(--duration) ease infinite}
+  :global([data-rolling]) .bars i {animation:listen .37s ease-in-out calc(var(--n)*.015s) infinite alternate}
+  :global([data-rolling]) .draft {animation:write var(--duration) steps(33) infinite}
+  :global([data-rolling]) .draft i {animation:blink .8s steps(1) infinite}
+  :global([data-rolling]) .ide,:global([data-rolling]) .local {animation:editor var(--duration) ease infinite}
+  :global([data-rolling]) .command span {animation:devtype var(--duration) ease infinite}
+  :global([data-rolling]) .tab {animation:identify var(--duration) ease infinite}
+  @keyframes message{0%,44%,100%{opacity:1;transform:none}49%,96%{opacity:0;transform:translateY(-3cqw) scale(.91)}}
+  @keyframes editor{0%,48%,96%,100%{opacity:0;transform:translateY(5cqw) scale(.9)}52%,91%{opacity:1;transform:none}}
+  @keyframes write{0%,9%,93%,100%{clip-path:inset(0 100% 0 0)}30%,58%{clip-path:inset(0)}}
+  @keyframes devtype{0%,64%{clip-path:inset(0 100% 0 0)}68%,71%{clip-path:inset(0 83% 0 0)}76%,100%{clip-path:inset(0)}}
+  @keyframes identify{0%,56%,82%,100%{color:#f5eedf}63%,74%{color:#ffab4f;text-shadow:0 0 3cqw #ffb46880}}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes listen{from{transform:scaleY(.2)}to{transform:scaleY(1.1)}}
 </style>

@@ -42,3 +42,5 @@
   .demo .options button, .demo .control { font-size: 13px; padding: 0 11px; min-height: 36px }
   .demo .note { font-size: 14px }
 }
+
+.disclaimer {display:block;text-align:center;margin:18px auto 0;color:var(--muted);line-height:1.5;font-size:14px;max-width:630px}

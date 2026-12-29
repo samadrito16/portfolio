@@ -1,93 +1,61 @@
 ---
 import Icon from './Icon.astro'
-const choices = [
-  ['system', 'System', 'system'],
-  ['light', 'Light', 'sun'],
-  ['dark', 'Dark', 'moon'],
-] as const
 ---
-<div class="appearance" hidden>
-  <button class="toggle" aria-label="Change theme" aria-expanded="false" aria-controls="themes" title="Change theme">
-    <Icon name="moon" size={21}/><Icon name="sun" size={22}/>
-  </button>
-  <div id="themes" role="group" aria-label="Theme" hidden>
-    {choices.map(([value, name, icon]) =>
-      <button data-choice={value} aria-pressed="false">
-        <Icon name={icon} size={17}/>{name}<Icon name="check" size={16}/>
-      </button>
-    )}
-  </div>
-</div>
+<button class="theme" hidden role="switch" aria-checked="false" aria-label="Dark mode">
+  <Icon name="moon" size={21}/><Icon name="sun" size={22}/>
+</button>
 <script>
   const root = document.documentElement
-  const picker = document.querySelector<HTMLElement>('.appearance')!
-  const toggle = picker.querySelector<HTMLButtonElement>('.toggle')!
-  const menu = picker.querySelector<HTMLElement>('#themes')!
-  const choices = menu.querySelectorAll('button')
+  const toggle = document.querySelector<HTMLButtonElement>('button.theme')!
+  const quiet = document.querySelector<HTMLInputElement>('#quiet')!
   const scheme = matchMedia('(prefers-color-scheme: dark)')
-
-  function syncTheme() {
-    const value = root.dataset.theme || 'system'
-    const dark = value === 'dark' || (value === 'system' && scheme.matches)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  function load(key: string) {
+    try { return localStorage.getItem(key) } catch { return null }
+  }
+  function save(key:string, value:string) {
+    try { localStorage.setItem(key,value) } catch {}
+  }
+  let theme = load('appearance')
+  let motion = load('motion')
+  function sync() {
+    const dark = theme === 'dark' || (theme !== 'light' && scheme.matches)
+    root.dataset.theme=dark?'dark':'light'
+    toggle.setAttribute('aria-checked',String(dark))
+    toggle.title=dark?'Switch to light mode':'Switch to dark mode'
     document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]').forEach(tag => {
       tag.content = dark ? '#1b1b1a' : '#fafaf9'
     })
-    for (const button of choices) button.setAttribute('aria-pressed', String(button.dataset.choice === value))
-    toggle.title = 'Change theme (' + value + ')'
-  }
-  function openMenu(open: boolean) {
-    toggle.setAttribute('aria-expanded', String(open))
-    menu.hidden = !open
-    if (open) choices[0].focus({ preventScroll: true })
-  }
-  toggle.addEventListener('click', () => openMenu(menu.hidden))
-  picker.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      openMenu(false)
-      toggle.focus()
-    }
-  })
-  for (const type of ['pointerdown', 'focusin']) {
-    document.addEventListener(type, event => {
-      if (!menu.hidden && !picker.contains(event.target as Node)) openMenu(false)
-    })
-  }
-  for (const button of choices) {
-    button.addEventListener('click', () => {
-      const value = button.dataset.choice!
-      root.dataset.theme = value
-      try { localStorage.setItem('appearance', value) } catch {}
-      syncTheme()
-      openMenu(false)
-      toggle.focus()
-    })
+    quiet.checked = motion === 'reduce' || (motion !== 'full' && reduced.matches)
+    root.dataset.motion = quiet.checked?'reduce':'full'
+    document.dispatchEvent(new Event('motionchange'))
   }
   function restore() {
-    try {
-      const value = localStorage.getItem('appearance')
-      root.dataset.theme = value === 'light' || value === 'dark' ? value : 'system'
-      syncTheme()
-    } catch {}
+    theme=load('appearance')
+    motion=load('motion')
+    sync()
   }
-  window.addEventListener('storage', event => {
-    if (event.key === 'appearance' || event.key === null) restore()
+  toggle.addEventListener('click',()=>{
+    theme=root.dataset.theme==='dark'?'light':'dark'
+    save('appearance',theme)
+    sync()
   })
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) restore()
+  quiet.addEventListener('change',()=>{
+    motion=quiet.checked?'reduce':'full'
+    save('motion',motion)
+    sync()
   })
-  scheme.addEventListener('change', syncTheme)
-  syncTheme()
-  picker.hidden = false
+  window.addEventListener('storage',restore)
+  window.addEventListener('pageshow',event=>{if(event.persisted)restore()})
+  scheme.addEventListener('change',sync)
+  reduced.addEventListener('change',sync)
+  sync()
+  toggle.hidden=false
+  quiet.parentElement!.hidden=false
 </script>
 <style>
-  .appearance { position: relative; margin-inline: -10px; z-index: 10 }
-  .toggle { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50% }
-  .toggle:hover, #themes button:hover { background: var(--wash) }
-  .toggle :global(.icon-sun) { display: var(--show-sun,none) }
-  .toggle :global(.icon-moon) { display: var(--show-moon,block) }
-  #themes { position: absolute; right: 0; top: calc(100% + 8px); width: 162px; background: var(--panel); padding: 5px; border-radius: 15px; border: 1px solid var(--line); box-shadow: 0 12px 36px #0002; animation: drop .16s ease-out }
-  @keyframes drop { from { transform: translateY(-4px); opacity: 0 } }
-  #themes button { display: grid; grid-template-columns: 20px 1fr 18px; align-items: center; gap: 9px; width: 100%; border-radius: 10px; min-height: 42px; padding: 8px 10px; font-size: 15px; text-align: left }
-  #themes button[aria-pressed=false] :global(.icon-check) { visibility: hidden }
-  @media (max-width:600px) { .toggle :global(svg) { width: 18px } }
+  .theme { margin-inline: -10px; display:grid; place-items:center; width:42px; height:42px; border-radius:50% }
+  .theme:hover { background:var(--wash) }
+  .theme[aria-checked=false] :global(.icon-sun),.theme[aria-checked=true] :global(.icon-moon) { display:none }
+  @media(max-width:600px){ .theme :global(svg){width:18px} }
 </style>

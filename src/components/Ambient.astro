@@ -1,0 +1,33 @@
+---
+import {withBase} from '../utils/url'
+import type {Project} from '../data/projects'
+interface Props {slug: Project['slug']}
+const {slug} = Astro.props
+const tones = {iconnect:'#7fffd4',justspeak:'#ffb966',codewise:'#ced6ff',extratouch:'#99cfff'}
+---
+<div class:list={['ambient','light-'+slug]} aria-hidden="true" style={`--gleam:${tones[slug]}`}>
+  <img width="1672" height="941" src={withBase('/images/'+slug+'.webp')} alt=""/>
+  <div class="glow"></div>
+  <svg viewBox="0 0 1000 500" preserveAspectRatio="none" stroke="currentColor" fill="none">
+    {Array.from({length:21},(_,i)=><path opacity={.45-i*.017} stroke-width={i===0?1.5:.65} d={
+      slug==='codewise' ? `M${40+i*31} 550l580 -620` :
+      `M-150 ${240+i*8} C 330 ${730-i*10} 630 ${100+i*17} 1150 ${450-i*10}`
+    }/>)}
+  </svg>
+</div>
+<style>
+  .ambient,.ambient img,.glow,.ambient svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+  .ambient{z-index:-2;overflow:hidden;color:var(--gleam)}
+  .ambient img{object-fit:cover}
+  .glow{background:radial-gradient(ellipse 38% 65% at 75% 40%,var(--gleam),transparent);mix-blend-mode:screen;opacity:.16}
+  .ambient svg{width:132%;height:130%;top:-4%;opacity:.43;mask-image:linear-gradient(90deg,transparent 8%,black 58%)}
+  .light-justspeak svg{top:-16%}
+  .light-codewise svg{opacity:.2}
+  .light-codewise .glow{opacity:.09}
+  :global([data-rolling]) .ambient img{animation:camera 18s ease-in-out infinite}
+  :global([data-rolling]) .ambient svg{animation:wave 13s ease-in-out infinite}
+  :global([data-rolling]) .glow{animation:glide 9s ease-in-out infinite}
+  @keyframes camera{0%,100%{transform:scale(1.04)}50%{transform:scale(1.21) translate(-3%,4%)}}
+  @keyframes wave{0%,100%{transform:translate(-3%,-1%)}50%{transform:translate(-17%,-13%) rotate(-8deg)}}
+  @keyframes glide{0%,100%{transform:translate(15%,27%)}50%{transform:translate(-28%,-24%);opacity:.34}}
+</style>

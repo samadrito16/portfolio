@@ -37,14 +37,13 @@ const { project } = Astro.props
     </div>
   </div>
 </section>
-<section id="demo" class="chapter flip">
-  <div class="explanation">
-    <span class="eyebrow">Interactive diagram</span>
+<section id="demo" class="chapter longform">
+  <div class="section-intro">
+    <span class="eyebrow">Meeting simulator</span>
     <h2>{project.title}</h2>
     <p>{project.demo}</p>
-    <p class="caption">This example illustrates the connections in a room. Your camera and microphone stay off.</p>
   </div>
-  <div class="demo iconnect"><Room/></div>
+  <Room/>
 </section>
 <style>
   .walkthrough { display: grid; grid-template-columns: repeat(3,1fr); gap: var(--gap) }

@@ -1,57 +1,136 @@
 ---
+import { withBase } from '../../utils/url'
+import Icon from '../Icon.astro'
+const people = ['Anya','Noah','Kai','Eva']
 const routes = [
-  {label: 'Video', hub:'Cloudflare SFU', heading:'One upload per video stream', detail:'The forwarding unit receives a participant’s video and sends a copy to each of the other three people.'},
-  {label: 'Chat & files', hub:'', heading:'WebRTC data channels', detail:'Each participant connects to the other three. A message can travel over these channels without using the video server.'},
-  {label: 'Signaling', hub:'Firebase', heading:'Keeping the room in sync', detail:'Firebase coordinates room membership, connection setup and which participant is sharing a screen.'}
-]
+  { action:'Share screen', icon:'share', type:'Video', status:'Anya is presenting', via:'Cloudflare', sub:'Media server', caption:'Anya uploads one screen stream. Cloudflare forwards it to Noah, Kai and Eva.' },
+  { action:'Send file', icon:'file', type:'Chat & files', status:'Anya sent a PDF', via:'', sub:'', caption:'Three WebRTC data channels carry the file from Anya to her teammates. A relay can help when a direct connection fails.' },
+  { action:'Join room', icon:'camera', type:'Signaling', status:'Anya joined room 2648', via:'Firebase', sub:'Room state', caption:'Anya takes the fourth seat. Firebase tells the other three browsers who joined and helps them set up connections.' }
+] as const
+// Each outgoing branch ends horizontally so the arrows also read without motion.
+function paths(hub:boolean) {
+  return [
+    ...(hub ? ['M54 100 H282'] : []),
+    ...[30,100,170].map(y=>hub ? `M282 100 C420 100 378 ${y} 486 ${y} H546`
+      : `M54 100 C234 100 342 ${y} 486 ${y} H546`)
+  ]
+}
 ---
-<div class="options" role="group" aria-label="Call traffic">
-  {routes.map((route,i) =>
-    <button aria-pressed={i === 0 ? 'true' : 'false'} data-route={JSON.stringify(route)}>{route.label}</button>
-  )}
+<div class="sim" style={`--faces:url(${withBase('/images/participants.webp')})`}>
+  <div class="meeting">
+    <div class="meeting-bar"><strong>Design review</strong><span id="meeting-status">{routes[0].status}</span></div>
+    <div class="scene" aria-hidden="true">
+      <div class="art" data-scene>
+        <strong>Shape<br/>studies.</strong>
+        <svg viewBox="-66 -66 132 132" fill="none" stroke="currentColor">
+          {Array.from({length:48},(_,i)=><ellipse rx="28" ry="49" cx="15" transform={`rotate(${i*7.5})`}/>)}
+        </svg>
+      </div>
+      <div class="attachment" data-scene hidden>
+        <small>Meeting chat · Anya</small>
+        <span><Icon name="file" size={26}/> Shape studies.pdf</span>
+        <small>1.4 MB · Sent to 3 people</small>
+      </div>
+      <div class="members" data-scene hidden><small>Team code</small><strong>2 6 4 8</strong>4 of 4 seats filled</div>
+      <div class="grid">{people.map((person,i)=>
+        <div style={`--pos:${i%2*100}% ${Math.floor(i/2)*100}%`}><span>{person}</span></div>
+      )}</div>
+    </div>
+    <div class="actions" role="group" aria-label="Meeting actions">
+      {routes.map((r,i)=><button aria-pressed={i===0?'true':'false'} data-status={r.status}><Icon name={r.icon}/>{r.action}</button>)}
+    </div>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {routes.map((r,index)=>
+      <div class="route" hidden={index!==0}>
+        <strong class="kind">{r.type}</strong>
+        <div class="diagram" aria-hidden="true">
+          <svg viewBox="0 0 600 200" preserveAspectRatio="none" fill="none">
+            {paths(!!r.via).map((path,i)=>
+              <g>
+                <path d={path} stroke="currentColor" opacity=".55" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+                <circle r="4" fill="currentColor" class={r.via?i===0?'upload':'forward':'direct'} style={`offset-path:path('${path}')`}/>
+              </g>
+            )}
+          </svg>
+          <span class="node sender">Anya</span>
+          {r.via && <span class="node hub">{r.via}<small>{r.sub}</small></span>}
+          {people.slice(1).map((person,i)=><span class="node viewer" style={`top:${15+i*35}%`}>{person}</span>)}
+        </div>
+        <p>{r.caption}</p>
+      </div>
+    )}
+  </div>
 </div>
-<div class="network" aria-hidden="true">
-  <svg viewBox="0 0 400 210" preserveAspectRatio="none">
-    <path d="M50 32 350 178M50 178 350 32" />
-    <path class="mesh" d="M50 32H350V178H50Z" />
-  </svg>
-  {['A','B','C','D'].map(id => <span>{id}</span>)}
-  <strong>{routes[0].hub}</strong>
-</div>
-<div class="result" role="status">
-  <strong>{routes[0].heading}</strong>
-  <div class="note">{routes[0].detail}</div>
-</div>
-<style>
-  .network { position: relative; margin: 25px auto; max-width: 470px; height: 245px; color: var(--tone) }
-  svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-dasharray: 6 6; stroke-width: 1.5px }
-  path { vector-effect: non-scaling-stroke }
-  .network:not(.direct) .mesh, .network.direct strong { display: none }
-  .network span,.network strong { display: grid; place-items: center; position: absolute; background: light-dark(#eef7f6,#163831); border: 1px solid light-dark(#bad6cc,#3b7161); border-radius: 99px; transform: translate(-50%,-50%); top: 15.24%; left: 12.5%; width: 48px; height: 48px; font-weight: 550 }
-  .network span:nth-of-type(even) { left: 87.5% }
-  .network span:nth-of-type(n+3) { top: 84.76% }
-  .network strong { top: 50%; left: 50%; padding-inline: 18px; width: max-content; background: var(--tone); color: var(--paper); border: none }
-  .network.changed svg { animation: flow 1.2s ease-out }
-  @keyframes flow { from { stroke-dashoffset: 48 } to { stroke-dashoffset: 0 } }
-  .result { min-height: 88px; align-content: start }
-  @media (max-width: 600px) {
-    .network { height: 200px }
-    .network span { width: 38px; height: 38px }
-  }
-</style>
+<small class="disclaimer">Simulated call with sample participants. Your camera, microphone and files stay private.</small>
 <script>
-  const choices = document.querySelectorAll<HTMLButtonElement>('[data-route]')
-  const graph = document.querySelector<HTMLElement>('.network')!
-  const result = document.querySelector('.demo.iconnect .result')!
-  choices.forEach(button => button.addEventListener('click', () => {
-    const route = JSON.parse(button.dataset.route!)
-    choices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)))
-    graph.classList.toggle('direct', !route.hub)
-    graph.querySelector('strong')!.textContent = route.hub
-    result.querySelector('strong')!.textContent = route.heading
-    result.querySelector('.note')!.textContent = route.detail
-    graph.classList.remove('changed')
-    void graph.offsetWidth
-    graph.classList.add('changed')
+  const sim=document.querySelector<HTMLElement>('.sim')!
+  new IntersectionObserver(([entry])=>sim.toggleAttribute('data-moving',entry.isIntersecting)).observe(sim)
+  const actions=document.querySelectorAll<HTMLButtonElement>('.meeting button')
+  actions.forEach((button,index)=>button.addEventListener('click',()=>{
+    actions.forEach(action=>action.setAttribute('aria-pressed',String(action===button)))
+    document.querySelector('#meeting-status')!.textContent=button.dataset.status!
+    for(const selector of ['[data-scene]','.route']){
+      document.querySelectorAll<HTMLElement>(selector).forEach((panel,i)=>panel.hidden=index!==i)
+    }
   }))
 </script>
+<style>
+  .sim{background:var(--tint);border-radius:22px;padding:clamp(10px,2.5vw,36px);max-width:940px;margin:auto;border:1px solid var(--line)}
+  .meeting{max-width:720px;margin:auto;border-radius:15px;background:#142926;color:white;padding:0 12px 12px;box-shadow:0 14px 25px -15px #061c1860}
+  .meeting-bar,.actions,.actions button,.attachment span,.art{display:flex;align-items:center;gap:10px}
+  .meeting-bar{justify-content:space-between;padding:13px 5px;font-size:14px}
+  #meeting-status{color:#a7efca;text-align:right}
+  .scene{display:grid;grid-template-columns:1.05fr 1fr;gap:6px;container-type:inline-size}
+  [data-scene]{border-radius:9px;height:30cqw}
+  .art{background:#e0f6d3;color:#003e34;justify-content:space-between;padding:6%}
+  .art strong{font-size:5cqw;letter-spacing:-.06em;line-height:.99;font-weight:510}
+  .art svg{width:50%}
+  .attachment,.members{display:grid;justify-items:center;align-content:center;gap:1.8cqw;background:#24433e;font-size:clamp(14px,2.6cqw,20px)}
+  .attachment span{background:#385651;padding:2cqw;border-radius:9px}
+  .members strong{font-size:5cqw;color:#aeffdf}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .grid div{position:relative;overflow:hidden;border-radius:8px}
+  .grid div:before{content:'';position:absolute;inset:-2%;background:var(--faces) var(--pos)/200% 200%}
+  .grid span{position:absolute;left:4px;bottom:4px;font-size:12px;padding:2px 6px;border-radius:5px;background:#06100fcc}
+  .actions{justify-content:center;padding-top:12px}
+  .actions button{background:#ffffff14;border-radius:24px;padding:11px 16px;font-size:15px;font-weight:500}
+  .actions button:hover{background:#ffffff24}
+  .actions button:focus-visible{outline-color:#fff}
+  .actions button[aria-pressed=true]{background:#bbf6dc;color:#0c3325}
+  .route{text-align:center;margin:28px auto 0;color:var(--brand);max-width:710px}
+  .route:nth-child(2){color:light-dark(#6744ae,#c2a4ff)}
+  .route:nth-child(3){color:light-dark(#ac4b10,#ffb076)}
+  .kind{display:inline-flex;align-items:center;gap:8px;font-weight:550}
+  .kind::before{content:'';width:9px;height:9px;border-radius:100%;background:currentColor}
+  .sim p{font-size:16px;max-width:550px;margin:8px auto 0;text-wrap:balance}
+  .diagram{position:relative;height:198px;font-size:clamp(13px,1.55vw,17px);font-weight:530;margin-top:8px}
+  .diagram svg{width:100%;height:100%}
+  .node{display:grid;place-items:center;padding:10px 0;position:absolute;top:50%;transform:translateY(-50%);border-radius:10px;background:var(--panel);width:18%;border:1px solid color-mix(in srgb,currentColor 35%,transparent)}
+  .sender{left:0}.viewer{right:0}.hub{width:28%;left:33%}
+  .hub small{color:var(--muted);font-weight:430;margin-top:3px}
+  .node:not(.sender)::before{content:'';position:absolute;right:100%;top:calc(50% - 5px);border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+  circle{animation:direct 2.8s linear infinite;animation-play-state:paused;offset-rotate:0deg}
+  .sim[data-moving] circle{animation-play-state:running}
+  circle.upload{animation-name:upload}
+  circle.forward{animation-name:forward}
+  @keyframes upload{0%{offset-distance:0%}42%,100%{offset-distance:100%}}
+  @keyframes forward{0%,42%{offset-distance:0%}100%{offset-distance:100%}}
+  @keyframes direct{to{offset-distance:100%}}
+  @media(max-width:620px){
+    .meeting{padding:0 7px 10px}
+    .scene{grid-template-columns:1fr}
+    [data-scene]{height:38cqw}
+    .art{padding-inline:14%}.art strong{font-size:8cqw}.members strong{font-size:8cqw}
+    .grid{grid-template-columns:repeat(4,1fr);height:21cqw;gap:3px}
+    .grid div:before{inset:0 -22%}
+    .grid span{font-size:10px;bottom:2px;left:2px}
+    .meeting-bar{font-size:12px}
+    .actions{gap:4px}
+    .actions button{flex-direction:column;border-radius:10px;font-size:clamp(11px,3vw,14px);flex:1;gap:5px;padding:10px 0;white-space:nowrap}
+    .hub{left:30%;width:34%}
+    .diagram{font-size:12px}
+    .sim p{font-size:14px}
+    circle{transform:scaleX(1.65)}
+  }
+</style>

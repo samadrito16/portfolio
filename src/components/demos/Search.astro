@@ -1,78 +1,191 @@
 ---
-const numbers = [3, 6, 9, 12, 17, 21, 25, 28, 32]
+import Icon from '../Icon.astro'
+const source=[
+  'async function search(query: string) {',
+  '  const results = await find(query)',
+  '  render(results)',
+  '}'
+]
+const patch=['let latest = 0',source[0],'  const id = ++latest',source[1],source[2],'  if (id === latest) render(results)',source[3]]
+const questions=[
+  ['Why does “co” overwrite “code”?','Both requests call render when they finish. The older search for “co” takes longer, so it writes over the newer results on line 3.'],
+  ['Would comparing the text work?','Try “co”, then “code”, then “co” again. The first and last requests have identical text. Give each request its own number and let only the latest one render.']
+]
 ---
-<div class="toolbar">
-  <strong>Binary search</strong>
-  <label>Find
-    <select aria-label="Search target">
-      {numbers.map(n => <option value={n} selected={n === 25}>{n}</option>)}
-    </select>
-  </label>
+<div id="studio">
+  <div class="workspace">
+    <div class="bar"><span><Icon name="file" size={17}/> search.ts</span><span id="revision">TypeScript</span></div>
+    <div class="listing">
+      <div id="original">
+        {source.map((line,i)=><code class:list={{issue:i===2}}><i>{i+1}</i>{line}</code>)}
+      </div>
+      <div id="proposal" hidden>
+        {patch.map((line,i)=><code class:list={{added:[0,2,5].includes(i),removed:i===4}}><i>{i===4?'−':i>4?i:i+1}</i>{line}</code>)}
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="bar"><span><Icon name="terminal" size={17}/> Test output</span><button id="run">Run test ↵</button></div>
+      <div class="trace" aria-label="Response times">
+        <div>“co”<i></i>420 ms</div>
+        <div>“code”<i></i>80 ms</div>
+      </div>
+      <div role="status" id="test-result">Failed · Expected “code”, received “co”</div>
+    </div>
+  </div>
+  <div class="assistant">
+    <div class="bar"><strong>Live AI</strong><span class="wave" aria-hidden="true">{Array.from({length:36},(_,i)=><i style={`height:${20+80*Math.sin(i*.46)**2}%`}></i>)}</span></div>
+    <label><input type="checkbox" id="share-context"/>Share sample code and test output</label>
+    <div class="questions" role="group" aria-label="Ask Live AI">
+      {questions.map(([question,answer])=><button aria-pressed="false" data-answer={answer} disabled>{question}</button>)}
+    </div>
+    <div id="answer" aria-live="polite">Enable sharing to give the coach context, then choose a question.</div>
+    <div class="operations">
+      <button class="primary" id="review-fix" hidden>Review suggested fix</button>
+      <button class="primary" id="accept" hidden>Accept fix</button>
+      <button id="reject" hidden>Reject</button>
+      <button id="reset" hidden>Reset exercise</button>
+    </div>
+  </div>
 </div>
-<ol aria-label="Sorted array">
-  {numbers.map(n => <li>{n}</li>)}
-</ol>
-<div class="result" aria-live="polite">
-  <strong id="comparison">Start with the middle number.</strong>
-  <div class="note" id="explanation">All nine numbers are possible matches.</div>
-</div>
-<div class="toolbar">
-  <button class="control" data-reset>Reset</button>
-  <button class="control filled" data-step>Next step</button>
-</div>
-<style>
-  select { margin-left: 6px; padding: 6px 28px 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper) }
-  ol { list-style: none; padding: 0; margin-block: clamp(32px,4vw,54px); gap: 1%; display: grid; grid-template-columns: repeat(9,1fr) }
-  li { display: grid; place-items: center; aspect-ratio: 1; background: var(--wash); border-radius: clamp(4px,.5vw,8px); font-size: clamp(13px,1.65vw,23px); font-variant-numeric: tabular-nums; transition: background-color .22s, opacity .22s }
-  li.mid { background: var(--ink); color: var(--paper) }
-  li.match { background: #066b4a; color: white }
-  li.gone { color: var(--muted); text-decoration: line-through; background: transparent }
-  .result { min-height: 92px }
-</style>
 <script>
-  const root = document.querySelector('.demo.codewise')!
-  const cells = root.querySelectorAll('li')
-  const target = root.querySelector('select')!
-  const step = root.querySelector<HTMLButtonElement>('[data-step]')!
-  const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!
-  const comparison = root.querySelector('#comparison')!
-  const explanation = root.querySelector('#explanation')!
-  let low = 0, high = cells.length-1, count = 0
-
-  function start() {
-    low = 0
-    high = cells.length-1
-    count = 0
-    step.disabled = false
-    reset.disabled = true
-    comparison.textContent = 'Start with the middle number.'
-    explanation.textContent = 'All nine numbers are possible matches.'
-    cells.forEach(cell => { cell.className = '' })
+  const studio=document.querySelector<HTMLElement>('#studio')!
+  const get=(selector:string)=>studio.querySelector<HTMLElement>(selector)!
+  const button=(id:string)=>studio.querySelector<HTMLButtonElement>(id)!
+  const share=studio.querySelector<HTMLInputElement>('#share-context')!
+  const questions=studio.querySelectorAll<HTMLButtonElement>('[data-answer]')
+  const answer=studio.querySelector('#answer')!
+  const initial=answer.textContent
+  const output=studio.querySelector('#test-result')!
+  const failure=output.textContent
+  const run=button('#run')
+  type Phase='start'|'inspect'|'review'|'accepted'|'passed'
+  function show(step:Phase,message:string){
+    const review=step==='review', applied=step==='accepted'||step==='passed'
+    studio.dataset.step=step
+    get('#original').hidden=review||applied
+    get('.removed').hidden=!review
+    get('#proposal').hidden=!get('#original').hidden
+    get('#revision').textContent=review?'Proposed edit':applied?'Updated':'TypeScript'
+    get('#review-fix').hidden=step!=='inspect'
+    get('#accept').hidden=get('#reject').hidden=!review
+    get('#reset').hidden=!applied
+    run.disabled=review
+    share.disabled=review||applied
+    questions.forEach(q=>q.disabled=!share.checked||share.disabled)
+    answer.textContent=message
+    if(step==='start')questions.forEach(q=>q.setAttribute('aria-pressed','false'))
   }
-  function compare() {
-    const mid = Math.floor((low + high) / 2)
-    const value = Number(cells[mid].textContent)
-    const goal = Number(target.value)
-    count++
-    reset.disabled = false
-    if (value === goal) {
-      comparison.textContent = 'Found ' + goal + ' at index ' + mid + '.'
-      explanation.textContent = count === 1 ? 'It took one comparison.' : 'It took ' + count + ' comparisons.'
-      step.disabled = true
-    } else {
-      const left = goal < value
-      if (left) high = mid-1
-      else low = mid+1
-      comparison.textContent = goal + (left ? ' is less than ' : ' is greater than ') + value + '.'
-      explanation.textContent = 'Keep only the numbers to the ' + (left ? 'left' : 'right') + ' of ' + value + '.'
+  share.onchange=()=>show('start',share.checked?'The coach can see search.ts and the failed test. Ask about the highlighted call.':initial)
+  questions.forEach(button=>button.onclick=()=>{
+    questions.forEach(q=>q.setAttribute('aria-pressed',String(q===button)))
+    show('inspect',button.dataset.answer!)
+    if(document.documentElement.dataset.motion==='full'){
+      studio.querySelectorAll('.wave i').forEach((bar,i)=>bar.animate(
+        [{transform:'scaleY(.2)'},{transform:'scaleY(1)'}],
+        {duration:240,iterations:6,direction:'alternate',delay:(i%7)*35}))
     }
-    cells.forEach((cell, i) => {
-      if (mid === i) cell.className = value === goal ? 'match' : 'mid'
-      else cell.className = i < low || i > high || value === goal ? 'gone' : ''
-    })
+  })
+  get('#review-fix').onclick=()=>{
+    show('review','The editor adds a request counter and guards render. A late response can finish, but it can no longer replace newer results.')
+    get('#accept').focus({preventScroll:true})
+    if(matchMedia('(max-width:900px)').matches){
+      get('.listing').scrollIntoView({block:'start'})
+    }
   }
-  step.addEventListener('click',compare)
-  reset.addEventListener('click', start)
-  target.addEventListener('change', start)
-  start()
+  get('#reject').onclick=()=>{
+    show('inspect','Proposal discarded. The original render call is unchanged.')
+    get('#review-fix').focus()
+  }
+  get('#accept').onclick=()=>{
+    show('accepted','Edit applied. Run the test to check the same response order.')
+    output.textContent='Edited · Test pending'
+    run.focus()
+  }
+  // Keep the two example responses in a deterministic order, even in a background tab.
+  const responses=[
+    {id:1,query:'co',sent:0,delay:420},
+    {id:2,query:'code',sent:55,delay:80}
+  ]
+  const latest=responses[responses.length-1]
+  const arrivals=responses.slice().sort((a,b)=>a.sent+a.delay-b.sent-b.delay)
+  run.onclick=async()=>{
+    if(studio.hasAttribute('data-testing'))return
+    const patched=['accepted','passed'].includes(studio.dataset.step!)
+    const speed=document.documentElement.dataset.motion==='reduce'?0:3
+    studio.setAttribute('data-testing','')
+    run.setAttribute('aria-disabled','true')
+    get('.assistant').inert=true
+    output.textContent='Testing · “co” → “code”'
+    let shown='',elapsed=0
+    for(const response of arrivals){
+      const at=response.sent+response.delay
+      if(speed)await new Promise(resolve=>setTimeout(resolve,(at-elapsed)*speed))
+      elapsed=at
+      if(!patched||response.id===latest.id)shown=response.query
+      output.textContent='Results shown for “'+shown+'”'
+    }
+    studio.removeAttribute('data-testing')
+    run.removeAttribute('aria-disabled')
+    get('.assistant').inert=false
+    if(shown===latest.query){
+      output.textContent='Passed · “code” stays visible'
+      show('passed','Request 2 finished first. When request 1 arrived, its ID was out of date, so the page kept the newer results.')
+    } else output.textContent='Failed again · “'+shown+'” arrived last and replaced “code”'
+  }
+  get('#reset').onclick=()=>{
+    output.textContent=failure
+    share.checked=false
+    show('start',initial)
+    share.focus()
+  }
 </script>
+<style>
+  #studio{display:grid;grid-template-columns:1.4fr 1fr;background:#1b1b20;border:1px solid #39393e;color:#f6f5f7;border-radius:18px;max-width:1110px;margin:auto;overflow:hidden;box-shadow:0 20px 60px -30px #13131855;--pad:clamp(18px,2.3vw,36px);line-height:1.5}
+  #studio :focus-visible{outline-color:#c9bcff;outline-offset:3px}
+  .workspace{display:flex;flex-direction:column;min-width:0}
+  .bar,.bar span,label,.operations{display:flex;align-items:center;gap:10px}
+  .bar{justify-content:space-between;color:#e4e1ec;font-size:15px;min-height:36px}
+  .workspace>.bar{padding:18px var(--pad);border-bottom:1px solid #ffffff1f}
+  .bar strong{font-size:22px;font-weight:520;letter-spacing:-.04em}
+  .bar .wave{height:28px;gap:3px}
+  .wave i{width:2px;background:#beafff;border-radius:2px}
+  .listing{padding:26px 0;min-height:232px;flex:1}
+  code{font:clamp(13px,1.22vw,17px)/1.78 ui-monospace,Menlo,monospace;letter-spacing:-.04em;white-space:pre-wrap;display:grid;grid-template-columns:2em minmax(0,1fr);padding:0 4%;color:#e4defa;overflow-wrap:anywhere}
+  code i{font-style:normal;color:#b8b6c2}
+  .removed{background:#4c2c2b;color:#ffbbaa;text-decoration:line-through}
+  .added{background:#194036;color:#acf3c8}
+  .issue{background:#402d2b;color:#ffc19d}
+  [data-step=inspect] .issue{box-shadow:inset 3px 0 #ffb576;background:#5a382a}
+  .terminal{padding:18px var(--pad) 24px;border-top:1px solid #ffffff1f}
+  button{border:1px solid #ffffff3c;border-radius:9px;padding:9px 13px;text-align:left;font-size:15px;font-weight:475}
+  button:disabled{cursor:default;color:#b9b8c5}
+  button:not(:disabled):hover{border-color:#fff}
+  .trace{margin:18px 0;color:#d6d5dd}
+  .trace div{display:grid;grid-template-columns:54px 1fr 62px;font-size:14px;align-items:center;gap:8px;padding:3px 0}
+  .trace i{height:8px;border-radius:10px;background:#faac89}
+  .trace div+div i{width:19%;margin-left:13%;background:#af9aff}
+  [data-testing] .trace i{transform-origin:left;animation:request 1260ms linear both}
+  [data-testing] .trace div+div i{animation-delay:165ms;animation-duration:240ms}
+  @keyframes request{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  #test-result{color:#ffbb9e;font-weight:500}
+  [data-step=passed] #test-result{color:#8eeab4}
+  [data-step=accepted] #test-result, [data-testing] #test-result{color:#eee}
+  .assistant{background:linear-gradient(160deg,#32313c,#24242b);padding:var(--pad);display:flex;flex-direction:column;gap:21px}
+  .questions{display:grid;gap:9px}
+  button[aria-pressed=true]{background:#4a436a;border-color:#c4b6fe;color:white}
+  label{color:#e7e5f1;cursor:pointer;font-size:15px}
+  input{margin:0;width:17px;height:17px;accent-color:#bcacff;flex:none}
+  #answer{font-size:17px;line-height:1.55;color:#e2deef}
+  .operations{margin-top:auto;flex-wrap:wrap}
+  .primary,[data-step=accepted] #run{background:#d4c7ff;color:#191823;font-weight:530}
+  @media(max-width:900px){#studio{grid-template-columns:1fr}.listing{min-height:194px}}
+  @media(max-width:550px){
+    #studio{--pad:14px}
+    .assistant{gap:14px;padding-block:22px}
+    .bar,label,.trace div,button{font-size:14px}
+    #answer,#test-result{font-size:15px}
+    .listing{padding-block:14px;min-height:170px}
+    code{font-size:12px;grid-template-columns:1.4em minmax(0,1fr);padding:0 3%}
+    .operations:empty{display:none}
+  }
+</style>

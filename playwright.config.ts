@@ -1,16 +1,18 @@
 import { defineConfig } from '@playwright/test'
 
 const url = 'http://127.0.0.1:4339'
+const base = (process.env.BASE_PATH || '/').replace(/\/+$/, '')
 export default defineConfig({
   testDir: './tests',
+  ...(base ? {testMatch:'**/subpath.spec.ts'} : {testIgnore:'**/subpath.spec.ts'}),
   use: {
-    baseURL: url,
+    baseURL: url + base + '/',
     channel: 'chrome',
     reducedMotion: 'reduce',
   },
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1 --port 4339 --ignore-lock',
-    url,
+    url: url + base + '/',
     env: { ASTRO_TELEMETRY_DISABLED: '1' },
   },
   projects: [

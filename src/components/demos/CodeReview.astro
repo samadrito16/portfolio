@@ -1,0 +1,91 @@
+---
+const files=[
+  {name:'schedule.py',code:[
+    'from datetime import date',
+    'from clock import local_day',
+    '',
+    'def due(instant, scheduled_day, zone):',
+    '    return instant.date() == date.fromisoformat(scheduled_day)'
+  ]},
+  {name:'clock.py',code:[
+    'from zoneinfo import ZoneInfo',
+    '',
+    'def local_day(instant, zone):',
+    '    local = instant.astimezone(ZoneInfo(zone))',
+    '    return local.date()'
+  ]}
+]
+---
+<noscript><p>In schedule.py, the reminder compares a UTC date with a local calendar day. Calling local_day from clock.py first puts both dates in the same time zone.</p></noscript>
+<div class="requires-js" id="code-review">
+  <div role="group" aria-label="Project files" class="files requires-js">
+    {files.map(({name},i)=><button aria-pressed={i===0?'true':'false'}>{name}</button>)}
+  </div>
+  {files.map(({name,code},i)=>
+    <div class="file" hidden={i!==0}>
+      {code.map((line,j)=>line?
+        <button class="row" aria-pressed="false" data-fault={i===0&&j===4?'yes':'no'}><span class="sr">Flag {name} line </span><i>{j+1} </i>{line}</button>:
+        <span class="row"><i>{j+1}</i></span>
+      )}
+    </div>
+  )}
+  <div class="review-actions requires-js">
+    <button id="hint">Get a hint</button>
+    <button id="solution">Show solution</button>
+  </div>
+  <div class="response" role="status">
+    <div id="finding">Select a line to flag a bug.</div>
+    <code hidden>return local_day(instant, zone) == date.fromisoformat(scheduled_day)</code>
+  </div>
+</div>
+<script>
+  const review=document.querySelector('#code-review')!
+  const tabs=review.querySelectorAll<HTMLButtonElement>('.files button')
+  const files=review.querySelectorAll<HTMLElement>('.file')
+  const rows=review.querySelectorAll<HTMLButtonElement>('button.row')
+  const finding=review.querySelector('#finding')!
+  const solution=review.querySelector('code')!
+  const toggle=review.querySelector('#solution')!
+  function reveal(visible:boolean){
+    solution.hidden=!visible
+    toggle.textContent=visible?'Hide solution':'Show solution'
+  }
+  tabs.forEach((button,i)=>button.addEventListener('click',()=>{
+    tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)))
+    files.forEach((file,j)=>file.hidden=i!==j)
+  }))
+  rows.forEach(row=>row.onclick=()=>{
+    rows.forEach(line=>line.setAttribute('aria-pressed',String(line===row)))
+    const correct=row.dataset.fault==='yes'
+    reveal(correct)
+    finding.textContent=correct?'Correct. Line 5 in schedule.py reads the UTC date. Convert to the student’s time zone before comparing dates.':
+      files[1].contains(row)?'The helper already converts the time. Check whether schedule.py uses it.':'This line doesn’t compare dates. Look for the point where the time of day is discarded.'
+  })
+  review.querySelector('#hint')!.addEventListener('click',()=>{
+    reveal(false)
+    finding.textContent='Which function ignores its zone argument? Compare the two calls to date().'
+  })
+  toggle.addEventListener('click',()=>{
+    const open=solution.hidden
+    if(open)tabs[0].click()
+    rows.forEach(line=>line.setAttribute('aria-pressed',String(open&&line.dataset.fault==='yes')))
+    finding.textContent=open?'Replace line 5 in schedule.py. Convert the timestamp before extracting the date.':'Select a line to flag a bug.'
+    reveal(open)
+  })
+</script>
+<style>
+  #code-review{background:#1e1e23;color:#e0dafa;border-radius:16px;padding:clamp(13px,2vw,26px);min-width:0}
+  .files,.review-actions{display:flex;align-items:center;gap:10px}
+  #code-review :focus-visible{outline-color:#d4bfff;outline-offset:1px}
+  .files button,.review-actions button{font-size:15px;padding:9px 14px;border-radius:8px;color:white}
+  .files button[aria-pressed=true],.review-actions button:hover,.files button:hover{background:#43414f}
+  .file{padding-block:22px}
+  .row,.response code{display:grid;grid-template-columns:2.2em minmax(0,1fr);width:100%;min-height:34px;align-items:center;padding:6px;border-radius:5px;font:clamp(12px,1.07vw,16px)/1.6 ui-monospace,Menlo,monospace;letter-spacing:-.03em;white-space:pre-wrap;text-align:left;overflow-wrap:anywhere}
+  .row i{font-style:normal;color:#bdbbc8}
+  button.row:hover{background:#33323a}
+  button.row[aria-pressed=true]{background:#533a31;color:#ffc8ad}
+  .review-actions{justify-content:space-between;border-block:1px solid #ffffff26;padding-block:9px}
+  .response{padding:17px 5px 0;font-size:16px;line-height:1.48;color:#e8e8ec}
+  .response code{margin-top:12px;color:#a1ffcc;display:block}
+  @media(max-width:500px){.row{grid-template-columns:1.6em minmax(0,1fr)}.files button,.review-actions button{padding:10px;font-size:14px}.response{font-size:15px}}
+</style>

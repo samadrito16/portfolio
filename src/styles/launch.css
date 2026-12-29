@@ -19,9 +19,7 @@
 .headline small { display: block; margin-top: 16px; font-size: 14px; color: var(--muted) }
 .links { gap: 6px 24px; flex-wrap: wrap }
 .stage { display: grid; place-items: center; aspect-ratio: 1.38; position: relative; overflow: hidden; isolation: isolate; border-radius: 18px; background: #191a19 }
-.backdrop { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; z-index: -1 }
 .stage .film { width: 78% }
-.launch .stage .film-toggle { bottom: 12px; right: 12px }
 
 /* The call opens onto a panorama. The editor and trackpad use denser split layouts. */
 .iconnect .launch-hero { display: block; margin-top: clamp(40px,5vw,78px) }
@@ -33,12 +31,11 @@
 .extratouch .stage { order: -1; aspect-ratio: 1.22 }
 .extratouch .launch-hero { grid-template-columns: 50% 45% }
 .codewise .launch-hero { position: relative; isolation: isolate; background: #191919; grid-template-columns: 45% 50%; gap: 5%; padding: 6.6% 5.3%; border-radius: 18px; overflow: hidden; margin-top: 36px; --ink:#fafaf9; --paper:#171717; --action-hover:#dfdfdc; --muted:#e8e8e7; color: var(--ink) }
-.codewise .launch-hero::before { content:''; position:absolute; inset:0; background: linear-gradient(105deg, #050506b3, #16161730), var(--hero-bg) center / cover; z-index: -1 }
+.codewise .launch-hero::before { content:''; position:absolute; inset:0; background: linear-gradient(105deg, #050506b3, #16161730); z-index: -1 }
 .codewise .headline h1 { font-size: clamp(52px,5.1vw,78px) }
 .codewise .headline h1 span { color: inherit }
 .codewise .stage { position: static; background: none; overflow: visible; aspect-ratio: auto; isolation: auto }
 .codewise .stage .film { width: 100% }
-.codewise .backdrop { display: none }
 .codewise .headline :is(a:focus-visible,.text-link:hover) { color: white; outline-color: white }
 
 .chapter,.engineering,.download,.next { border-top: 1px solid var(--line); padding-block: var(--section) }
@@ -87,7 +84,7 @@
 }
 @media (max-width: 880px) {
   .launch-hero,.extratouch .launch-hero,.codewise .launch-hero { display: flex; flex-direction: column; align-items: stretch; gap: 36px }
-  .codewise .launch-hero { padding: 7.5% 7% 62px }
+  .codewise .launch-hero { padding: 7.5% 7% }
   .stage,.extratouch .stage,.iconnect .stage { aspect-ratio: 1.38; order: 0 }
   .iconnect .stage .film { width: 78% }
   .stage .film { max-width: 510px; margin: auto }
@@ -108,7 +105,7 @@
   .links .pill { font-size: 13px; padding-inline: 11px }
   .links .text-link { font-size: 14px }
   .headline small { font-size: 13px }
-  .iconnect .stage,.extratouch .stage,.stage { border-radius: 13px; aspect-ratio: auto; padding: 9% 6% 56px }
+  .iconnect .stage,.extratouch .stage,.stage { border-radius: 13px; aspect-ratio: auto; padding: 10% 6% }
   .codewise .stage { padding: 0 }
   .stage .film,.iconnect .stage .film { width: 100% }
   .launch h2 { font-size: 29px }

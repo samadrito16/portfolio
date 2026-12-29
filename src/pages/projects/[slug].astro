@@ -2,6 +2,7 @@
 import Site from '../../layouts/Site.astro'
 import Icon from '../../components/Icon.astro'
 import Cover from '../../components/Cover.astro'
+import Ambient from '../../components/Ambient.astro'
 import Film from '../../components/Film.astro'
 import ProductMark from '../../components/ProductMark.astro'
 import Dictation from '../../components/launch/Dictation.astro'
@@ -35,7 +36,7 @@ const destination = release ? repo + '/releases/tag/' + release : repo + (slug==
       <a class="detail-jump" href="#engineering">Engineering</a>
       <a class="source" href={repo} target="_blank" rel="noopener"><Icon name="github" size={17}/>GitHub<Icon name="up-right" size={14}/></a>
     </div>
-    <div class="launch-hero" id="overview" style={slug === 'codewise' ? `--hero-bg: url(${withBase('/images/codewise.webp')})` : undefined}>
+    <div class="launch-hero" id="overview">
       <div class="headline">
         <h1><span aria-hidden="true"><ProductMark slug={slug}/></span>{name}</h1>
         <p>{project.intro}</p>
@@ -49,7 +50,7 @@ const destination = release ? repo + '/releases/tag/' + release : repo + (slug==
         {release && <small>Apple silicon · macOS 26+ · {release}</small>}
       </div>
       <div class="stage">
-        <img class="backdrop" width="1672" height="941" src={withBase(`/images/${slug}.webp`)} alt=""/>
+        <Ambient slug={slug}/>
         <Film project={project}/>
       </div>
     </div>

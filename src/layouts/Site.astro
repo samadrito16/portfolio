@@ -2,7 +2,8 @@
 import '../styles/global.css'
 import Icon from '../components/Icon.astro'
 import Appearance from '../components/Appearance.astro'
-import {email, github, type Project} from '../data/projects'
+import Socials from '../components/Socials.astro'
+import {email, socials, type Project} from '../data/projects'
 import {withBase} from '../utils/url'
 import font from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 
@@ -16,7 +17,7 @@ const {
 const imageUrl = Astro.site ? new URL(withBase(cover), Astro.site).href : withBase(cover)
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href
 const author = {
-  '@type': 'Person', name: 'Samadrito Ghosh', url: Astro.site ? new URL(withBase('/'), Astro.site).href : undefined, sameAs: [github],
+  '@type': 'Person', name: 'Samadrito Ghosh', url: Astro.site ? new URL(withBase('/'), Astro.site).href : undefined, sameAs: socials.map(([,url])=>url),
   jobTitle: 'Software developer', homeLocation: { '@type':'City', name:'Kolkata' },
 }
 const structured = {
@@ -45,6 +46,8 @@ const structured = {
       // Resolve saved preferences before the stylesheet paints the first frame.
       try {
         const saved = localStorage.getItem('appearance')
+        const mode = localStorage.getItem('motion')
+        document.documentElement.dataset.motion = mode === 'reduce' || (mode !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduce' : 'full'
         if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved
       } catch {}
     </script>
@@ -87,7 +90,8 @@ const structured = {
       </div>
       <div class="baseline">
         <small>© {new Date().getFullYear()} Samadrito Ghosh</small>
-        <a href={github} target="_blank" rel="noopener">GitHub <Icon name="up-right" size={15}/></a>
+        <Socials/>
+        <label hidden class="motion-setting"><input type="checkbox" id="quiet" /> Reduce motion</label>
         <a href="#top">Back to top <Icon name="up" size={16}/></a>
       </div>
     </footer>

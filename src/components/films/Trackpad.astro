@@ -3,10 +3,12 @@ import Icon from '../Icon.astro'
 ---
 <div class="track window">
   <div class="keys">
-    <span>⌘ C</span><span>⌘ V</span><span>⌘ Z</span><span>⌘ F</span>
+    {[[ 'Back','Forward','New tab','Close'],['Find','Copy','Comment','Back'],['Run','Stop','Build','Find']].map((arr,i)=>
+      <div class={'step step-'+i}>{arr.map(action=><span>{action}</span>)}</div>
+    )}
   </div>
   <div class="controls">
-    <div class="slider"><Icon name="sound"/><i></i></div>
+    <div class="slider"><Icon name="up"/><i></i></div>
     <svg viewBox="0 0 240 158" class="stroke" fill="none">
       <path d="M35 73 98 126 205 31" stroke="#b2ccff" stroke-width="2.2" stroke-dasharray="3 6" stroke-linecap="round"/>
       <path class="trace" d="M35 73Q72 107 98 126Q143 89 205 31" stroke="white" pathLength="1" stroke-width="5" stroke-linecap="round"/>
@@ -14,11 +16,15 @@ import Icon from '../Icon.astro'
     </svg>
     <div class="slider"><Icon name="sun"/><i></i></div>
   </div>
-  <div class="command"><Icon name="check"/> Open Notes</div>
+  <div class="command">
+    <span class="step step-0">Safari · Hold ⌘ and slide to switch tabs</span>
+    <span class="step step-1">GitHub · Scroll through changes</span>
+    <span class="step step-2"><Icon name="check"/> Xcode · Build project</span>
+  </div>
 </div>
 <style>
   .track { background: linear-gradient(125deg,#b5d9ff4d, #121c52d1); color: white; padding: 3cqw; height: 100%; display: grid; gap: 2cqw; grid-template-rows: 15% 65% 14%; align-content: center; font-size: 3.1cqw }
-  .keys,.controls { display: flex; justify-content: space-between; gap: 2cqw }
+  .keys .step,.controls { display: flex; justify-content: space-between; gap: 2cqw }
   .keys span, .slider,.stroke { display: grid; place-items: center; flex: 1; border: 1px solid #ffffff42; border-radius: 1.9cqw; background: #00052f40 }
   .slider { flex: 0 0 10%; grid-template-rows: 18% 82%; padding: 2cqw 0 }
   .slider :global(svg) { width: 4.3cqw; height: 4.3cqw }
@@ -28,10 +34,21 @@ import Icon from '../Icon.astro'
   .trace { stroke-dasharray: 1; filter: drop-shadow(0 0 3px #90e4ff) }
   .command { display: flex; align-items: center; justify-content: center; gap: 1.2cqw; background: #f1f7ff; color: #102455; border-radius: 2cqw }
   .command :global(svg) { height: 3.8cqw; width: 3.8cqw }
-  :global([data-rolling]) .keys span { animation: pop .6s ease-out backwards }
-  :global([data-rolling]) .trace { animation: trace 2.12s cubic-bezier(.48,.1,.26,1) .98s backwards }
-  :global([data-rolling]) circle { animation: pop .4s ease-out 3s backwards }
-  :global([data-rolling]) .command { animation: pop .67s ease-out 3.6s backwards }
-  @keyframes trace { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
-  @keyframes pop { from { opacity: 0; transform: translateY(1.5cqw) } }
+  .track{--d:12s}
+  .keys,.command{display:grid;grid-template-columns:1fr;justify-items:stretch}
+  .step{display:flex;grid-area:1/1;align-items:stretch;justify-content:center;gap:1cqw}
+  .command .step{align-items:center}
+  .step-0,.step-1{opacity:0}
+  :global([data-rolling]) .step-0{animation:safari var(--d) infinite}
+  :global([data-rolling]) .step-1{animation:github var(--d) infinite}
+  :global([data-rolling]) .step-2{animation:xcode var(--d) infinite}
+  :global([data-rolling]) .trace{animation:trace var(--d) ease-in-out infinite}
+  :global([data-rolling]) circle{animation:point var(--d) infinite}
+  :global([data-rolling]) .slider:first-child i{transform-origin:bottom;animation:slide var(--d) ease-in-out infinite}
+  @keyframes trace{0%,66%{stroke-dashoffset:1}82%,93%{stroke-dashoffset:0;opacity:1}99%,100%{opacity:0}}
+  @keyframes point{0%,80%,99%,100%{opacity:0}84%,94%{opacity:1}}
+  @keyframes slide{0%,32%,62%,100%{transform:scaleY(.44)}22%,51%{transform:scaleY(1);background:#fff;box-shadow:0 0 3cqw #65aaff}}
+  @keyframes safari{0%,28%,100%{opacity:1;transform:none}32%,96%{opacity:0;transform:translateY(1cqw)}}
+  @keyframes github{0%,28%,63%,100%{opacity:0;transform:translateY(1cqw)}32%,59%{opacity:1;transform:none}}
+  @keyframes xcode{0%,59%,100%{opacity:0;transform:translateY(1cqw)}63%,96%{opacity:1;transform:none}}
 </style>

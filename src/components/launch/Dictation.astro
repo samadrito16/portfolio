@@ -1,65 +1,65 @@
 ---
 import Speech from '../demos/Speech.astro'
+import Icon from '../Icon.astro'
 import type { Project } from '../../data/projects'
 interface Props { project: Project }
 const {project} = Astro.props
 ---
-<section class="chapter" id="demo">
-  <div class="explanation">
-    <span class="eyebrow">Language samples</span>
-    <h2>{project.title}</h2>
-    <p>{project.story}</p>
-    <p class="caption">{project.demo}</p>
-  </div>
-  <div class="demo justspeak"><Speech/></div>
-</section>
-<section class="chapter longform">
+<section class="chapter longform" id="demo">
   <div class="section-intro">
-    <h2>From speech to the cursor</h2>
-    <p>Here’s the route a sentence takes when local mode is on. After the first download, the speech models run on the Mac.</p>
+    <span class="eyebrow">Multilingual dictation</span>
+    <h2>{project.title}</h2>
+    <p>{project.demo}</p>
   </div>
-  <div class="pipeline">
-    <div class="node">
-      <strong>Capture</strong>
-      <div class="sound" aria-hidden="true">{Array.from({length:23},(_,i) => <i style={`height:${10+39*Math.sin(i*.5)**2*Math.cos(i*.1)**2}px`}/>)}</div>
-      <span>Hold a key to speak</span>
-    </div>
-    <div class="route">
-      <div><span>English</span><strong>Parakeet</strong></div>
-      <div><span>Hinglish or Benglish</span><strong>WhisperKit</strong></div>
-    </div>
-    <div class="node">
-      <strong>Clean up</strong>
-      <span class="edit"><s>um</s> Friday at 5</span>
-      <span>Keep names and numbers</span>
-    </div>
-    <div class="node">
-      <strong>Insert</strong>
-      <span class="edit">Friday at 5<i class="caret"></i></span>
-      <span>Back in your app</span>
+  <Speech/>
+</section>
+<section class="chapter">
+  <div class="explanation">
+    <span class="eyebrow">Developer Mode</span>
+    <h2>Say the filename as you read it</h2>
+    <p>{project.story}</p>
+    <p class="caption">In Local-only mode, the vocabulary stays on your Mac. Compare the same phrase with and without the editor’s vocabulary.</p>
+  </div>
+  <div class="ide">
+    <div class="file"><Icon name="file" size={16}/>DictationCoordinator.swift</div>
+    <code><b>final class</b> DictationCoordinator {'{'}<br/>&nbsp; <b>func</b> beginCapture() {'{ … }'}<br/>{'}'}</code>
+    <div class="composer">
+      <span><Icon name="mic" size={16}/> “Update dictation coordinator dot swift”</span>
+      <div class="draft" aria-live="polite">Update <mark>DictationCoordinator.swift</mark></div>
+      <div class="compare requires-js" role="group" aria-label="Editor vocabulary">
+        <button aria-pressed="true">With context</button>
+        <button aria-pressed="false">Without context</button>
+      </div>
     </div>
   </div>
 </section>
+<script>
+  const choices=document.querySelectorAll('.compare button')
+  const word=document.querySelector('.draft mark')!
+  choices.forEach((button,i)=>button.addEventListener('click',()=>{
+    choices.forEach(item=>item.setAttribute('aria-pressed',String(item===button)))
+    word.textContent=i?'dictation coordinator dot swift':'DictationCoordinator.swift'
+    word.classList.toggle('plain',i===1)
+  }))
+</script>
 <style>
-  .pipeline { border-radius: 16px; padding: 5.5% 3%; background: var(--tint); display: grid; grid-template-columns: 1fr 1.2fr 1.05fr 1fr; gap: 4%; align-items: center; text-align: center; font-size: clamp(14px,1.13vw,18px) }
-  .node,.route div { background: var(--panel); border-radius: 12px; border: 1px solid var(--line); padding: 18px 12px; display: grid; gap: 10px }
-  .pipeline>div { position: relative }
-  .pipeline>div+div::before { content: '→'; position: absolute; font-size: 24px; top: 50%; transform: translate(-50%,-50%); left: -2vw; color: var(--brand) }
-  .route { display:grid; gap: 12px }
-  .route div { gap: 5px }
-  .pipeline span:not(.edit) { color: var(--muted); font-size: .91em }
-  strong { font-weight: 550 }
-  .sound, .edit { display: flex; justify-content: center; align-items: center; gap: 3px; height: 50px }
-  .sound i,.caret { background: var(--brand); width: 3px; border-radius: 4px }
-  .caret { height: 1.26em; width: 2px }
-  .edit s { color: var(--brand); margin-right: .18em }
-  @media(min-width:1470px) { .pipeline>div+div::before { left: -24px } }
-  @media(max-width:880px) {
-    .pipeline { grid-template-columns: 1fr; gap: 36px; padding: 22px; font-size: 16px }
-    .pipeline>div+div::before { content:'↓'; left:50%; top: -19px }
-    .node { padding-block: 13px; gap: 6px }
-    .route { grid-template-columns: repeat(2,1fr); gap: 8px }
-    .route div { padding: 14px 4px; align-content: center }
-    .edit { height: 30px }
+  .ide{background:#1c1c20;border-radius:16px;padding:clamp(13px,2vw,32px);color:#f7f5f3;min-width:0}
+  .file,.composer span,.compare{display:flex;align-items:center;gap:8px}
+  .file{border-bottom:1px solid #ffffff28;padding-bottom:15px;font-size:clamp(14px,1.28vw,19px);color:#ffac8b}
+  code{display:block;font:clamp(13px,1.3vw,21px)/1.65 ui-monospace,monospace;padding:6% 0;overflow-wrap:anywhere}
+  b{font-weight:450;color:#cdadff}
+  .composer{border-radius:12px;background:#2a2a31;padding:4.5%}
+  .composer span{font-size:15px;color:#ccc9cc}
+  .draft{font-size:clamp(17px,1.6vw,26px);letter-spacing:-.03em;margin-top:15px;overflow-wrap:anywhere}
+  mark{background:#ff80532a;color:#ffb598;border-radius:4px}
+  mark.plain{background:none;color:inherit}
+  .compare{margin-top:25px}
+  .compare button{padding:10px 15px;border-radius:22px;border:1px solid #ffffff40;font-size:15px}
+  .compare button:focus-visible{outline-color:#ffc1a3}
+  .compare button[aria-pressed=true]{background:#fff;color:#191919}
+  @media(max-width:520px){
+    .compare button{font-size:12px;padding:10px 8px}
+    .composer span{font-size:14px}
+    .draft{min-height:44px}
   }
 </style>

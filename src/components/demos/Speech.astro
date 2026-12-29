@@ -1,69 +1,95 @@
 ---
 import '../../styles/scripts.css'
-const samples = [
-  { name: 'English', raw: 'um can you send the project notes by five', model: 'Parakeet', text: 'Can you send the project notes by five?', lang: 'en' },
-  { name: 'Hinglish', raw: 'um aaj ki meeting ka link bhej do', model: 'WhisperKit', text: 'आज की meeting का link भेज दो।', latin: 'Aaj ki meeting ka link bhej do.', lang: 'hi' },
-  { name: 'Benglish', raw: 'um aajker meeting er link ta pathiye dao', model: 'WhisperKit', text: 'আজকের meeting-এর link-টা পাঠিয়ে দাও।', latin: 'Aajker meeting er link ta pathiye dao.', lang: 'bn' },
+import Icon from '../Icon.astro'
+const samples=[
+  {lang:'en', name:'English', speech:'Meet at 5, actually make it 6:30', topic:'Time correction', change:'5 → 6:30', tip:'On-device AI cleanup keeps the time you corrected yourself to.', result:'Meet at 6:30.'},
+  {lang:'hi', name:'Hinglish', speech:'Kal demo hai new line slides ready rakhna',topic:'Spoken command', change:'“new line” → ↵', tip:'A voice command starts a second line. English words keep their spelling.', result:'कल demo है।\nSlides ready रखना।', latin:'Kal demo hai.\nSlides ready rakhna.'},
+  {lang:'bn', name:'Benglish', speech:'Ei design-ta valo', topic:'Mixed scripts', change:'valo → ভালো', tip:'Bengali follows your script choice. The English word “design” stays in Latin letters.', result:'এই design-টা ভালো।', latin:'Ei design-ta bhalo.', saved:['Saved spelling','valo → bhalo','A spelling preference changes “valo” to “bhalo” when using Latin letters.']}
 ]
 ---
-<div class="options" role="group" aria-label="Language sample">
-  {samples.map((sample,i) =>
-    <button data-sample={JSON.stringify(sample)} aria-pressed={i === 0 ? 'true' : 'false'}>{sample.name}</button>
-  )}
-</div>
-<div class="transcript" aria-live="polite">
-  <div class="wave" aria-hidden="true">
-    {Array.from({length: 71}, (_, i) =>
-      <i style={`height:${6 + Math.sin(i * .23) ** 2 * (18 + 21 * (1 + Math.sin(i * .47)) / 2)}px;--n:${i}`}></i>
+<div class="demo justspeak">
+  <div class="options" role="group" aria-label="Language">
+    {samples.map((item,i)=><button aria-pressed={i===0?'true':'false'}>{item.name}</button>)}
+  </div>
+  <div class="options script" role="group" aria-label="Writing system" hidden>
+    <button aria-pressed="true">Native script</button><button aria-pressed="false">Latin letters</button>
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {samples.map(({name,speech,topic,change,tip,result,latin,saved,lang},i)=>
+      <div class="pipeline" hidden={i!==0}>
+        <div class="input">
+          <small><Icon name="mic" size={16}/> Dictation · {name}</small>
+          <span>“{speech}”</span>
+          <div class="wave" aria-hidden="true">{Array.from({length:38},(_,j)=><i style={`height:${10+85*Math.sin(j*.53)**2*Math.cos(j*.08)**2}%`}/>)}</div>
+          <small>{i===0?'Parakeet':'WhisperKit'} · On device</small>
+        </div>
+        <div class="transform">
+          <span aria-hidden="true">→</span>
+          <div data-native>
+            <strong>{topic}</strong>
+            <div class="output" lang={lang}>{change}</div>
+            <small>{tip}</small>
+          </div>
+          <div data-latin hidden>
+            <strong>{saved?.[0]??topic}</strong>
+            <div>{saved?.[1]??change}</div>
+            <small>{saved?.[2]??tip}</small>
+          </div>
+          <span aria-hidden="true">→</span>
+        </div>
+        <div class="insert">
+          <small>Inserted at the cursor</small>
+          <span data-native class="output" lang={lang}>{result}</span>
+          {latin&&<span data-latin class="output" lang={lang+'-Latn'} hidden>{latin}</span>}
+        </div>
+      </div>
     )}
   </div>
-  <div class="raw">{samples[0].raw}</div>
-  <div class="path"><div><span>{samples[0].model}</span> · On device</div></div>
-  <div class="output">{samples[0].text}</div>
 </div>
-<div class="options script" hidden role="group" aria-label="Output script">
-  <button aria-pressed="true">Native script</button><button aria-pressed="false">Latin letters</button>
-</div>
-<style>
-  .transcript { text-align: center; margin-top: 26px }
-  .wave { display: flex; align-items: center; justify-content: center; gap: .55%; height: 48px }
-  .wave i { display: block; background: var(--tone); width: min(3px,.65%); border-radius: 4px }
-  .playing i { animation: pulse .4s ease-in-out calc(var(--n) * 9ms) }
-  @keyframes pulse { 50% { transform: scaleY(.22) } }
-  .raw { font-size: 18px; color: var(--muted); margin: 10px 0 16px; text-wrap: balance }
-  .path { color: var(--tone); font-size: 14px; font-weight: 520; display: grid; justify-items: center; gap: 8px }
-  .path span { display: contents }
-  .path::before,.path::after { content: ''; width: 1px; height: 24px; background: var(--line) }
-  .output { margin-top: 16px; font-weight: 500; letter-spacing: -.028em; font-size: clamp(21px,2vw,27px); text-wrap: balance }
-  .output:not(:lang(en)) { letter-spacing: normal }
-  .script { margin-top: 20px }
-  .script button { font-size: 14px; min-height: 34px }
-</style>
+<small class="disclaimer">Written examples of local dictation. No microphone or app access.</small>
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-sample]')
-  const scriptOptions = document.querySelector<HTMLElement>('.script')!
-  const toggles = scriptOptions.querySelectorAll('button')
-  const output = document.querySelector<HTMLElement>('.output')!
-  const wave = document.querySelector<HTMLElement>('.wave')!
-  let selected = buttons[0]
-  let latin = false
-  function renderSpeech() {
-    const sample = JSON.parse(selected.dataset.sample!)
-    const mixed = !!sample.latin
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button === selected)))
-    scriptOptions.hidden = !mixed
-    toggles.forEach((button,i) => button.setAttribute('aria-pressed', String(latin === (i === 1))))
-    document.querySelector('.raw')!.textContent = sample.raw
-    document.querySelector('.path span')!.textContent = sample.model
-    output.textContent = mixed && latin ? sample.latin : sample.text
-    output.lang = mixed && latin ? sample.lang + '-Latn' : sample.lang
+  const languages=document.querySelectorAll('.justspeak.demo .options:first-child button')
+  const scripts=document.querySelectorAll('.script button')
+  const picker=document.querySelector<HTMLElement>('.script')!
+  const samples=document.querySelectorAll<HTMLElement>('.pipeline')
+  let selected=0, romanized=false
+  function update(){
+    picker.hidden=selected===0
+    languages.forEach((button,i)=>button.setAttribute('aria-pressed',String(selected===i)))
+    scripts.forEach((button,i)=>button.setAttribute('aria-pressed',String(Number(romanized)===i)))
+    samples.forEach((sample,i)=>{
+      sample.hidden=selected!==i
+      for(const node of sample.querySelectorAll<HTMLElement>('[data-latin],[data-native]')){
+        node.hidden=node.hasAttribute('data-latin')!==(i>0&&romanized)
+      }
+    })
   }
-  buttons.forEach(button => button.addEventListener('click', () => {
-    selected = button
-    wave.classList.remove('playing')
-    void wave.offsetWidth
-    wave.classList.add('playing')
-    renderSpeech()
-  }))
-  toggles.forEach((button,i) => button.addEventListener('click', () => { latin = i === 1; renderSpeech() }))
+  languages.forEach((button,i)=>button.addEventListener('click',()=>{selected=i;update()}))
+  scripts.forEach((button,i)=>button.addEventListener('click',()=>{romanized=!!i;update()}))
 </script>
+<style>
+  :global(.launch .longform) .demo.justspeak{max-width:1120px;background:var(--tint);border:none}
+  .script{margin-top:15px;font-size:14px}
+  .script button{min-height:34px}
+  .pipeline{display:grid;grid-template-columns:1fr 1.06fr 1fr;margin-top:32px;text-align:center}
+  .input,.insert{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:20px;font-size:clamp(19px,1.7vw,25px);letter-spacing:-.03em}
+  .input small,.wave{display:flex;align-items:center;gap:5px;justify-content:center}
+  small{font-size:15px;color:var(--muted);line-height:1.5;letter-spacing:-.01em}
+  .wave{height:45px;gap:3px}
+  .wave i{background:var(--tone);width:3px;border-radius:9px}
+  .insert span{white-space:pre-line;font-weight:520;letter-spacing:0}
+  .insert span:after{content:'';height:1.2em;display:inline-block;background:var(--tone);width:2px;margin-left:3px;vertical-align:text-bottom}
+  .transform{display:grid;align-items:center;grid-template-columns:15% 70% 15%;line-height:1.4}
+  .transform span,.transform div div{color:var(--tone);font-size:22px}
+  .transform div div{margin:7px 0 14px}
+  @media(max-width:980px){
+    .pipeline{grid-template-columns:1fr;max-width:490px;margin:20px auto 0}
+    .input,.insert{gap:9px;padding:16px}
+    .transform{grid-template-columns:1fr;max-width:300px;margin:auto;gap:5px;padding-block:6px}
+    .transform span{transform:rotate(90deg);width:32px;margin:auto}
+    .transform div div{font-size:18px;margin:4px 0}
+    .wave{height:29px}
+    .justspeak .options button{padding:0 9px}
+  }
+  @media(max-width:360px){.justspeak .options button{padding:0 7px;font-size:12px}}
+</style>

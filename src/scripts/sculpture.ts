@@ -33,7 +33,6 @@ function makeCloud() {
 
 export function initSculpture(root: HTMLElement) {
   const canvas = root.querySelector('canvas')!
-  const button = root.querySelector('button')!
   const context = canvas.getContext('2d')
   if (!context) {
     const still = new Image()
@@ -47,8 +46,7 @@ export function initSculpture(root: HTMLElement) {
   const frame = context.createImageData(width, height)
   const pixels = frame.data
   const cloud = makeCloud()
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let paused = reduced.matches
+  const still = () => document.documentElement.dataset.motion === 'reduce'
   let visible = false
   let handle = 0, time = 0, last = 0
   let x = 0, y = 0, targetX = 0, targetY = 0
@@ -94,23 +92,18 @@ export function initSculpture(root: HTMLElement) {
 
   function refresh() {
     cancelAnimationFrame(handle)
-    if (visible && !paused && !document.hidden) {
+    if (visible && !still() && !document.hidden) {
       last = performance.now()
       handle = requestAnimationFrame(tick)
     }
-    button.classList.toggle('paused', paused)
-    button.title = paused ? 'Play animation' : 'Pause animation'
-    button.setAttribute('aria-label', button.title)
   }
   canvas.addEventListener('pointermove', event => {
-    if (paused || event.pointerType !== 'mouse') return
+    if (still() || event.pointerType !== 'mouse') return
     targetX = (event.offsetX / canvas.clientWidth - .5) * .55
     targetY = (event.offsetY / canvas.clientHeight - .5) * -.55
   })
   canvas.addEventListener('pointerleave', () => { targetX = targetY = 0 })
-  button.hidden = false
-  button.addEventListener('click', () => { paused = !paused; refresh() })
-  reduced.addEventListener('change', () => { paused = reduced.matches; refresh() })
+  document.addEventListener('motionchange',refresh)
   document.addEventListener('visibilitychange', refresh)
   new IntersectionObserver(([entry]) => {
     visible = entry.intersectionRatio >= .2

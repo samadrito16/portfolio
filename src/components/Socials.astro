@@ -1,0 +1,11 @@
+---
+import { socials } from '../data/projects'
+import Icon from './Icon.astro'
+---
+<div class="socials">{socials.map(([name,url])=><a href={url} target="_blank" rel="me noopener">{name}<Icon name="up-right" size={15}/></a>)}</div>
+<style>
+  .socials{display:flex;flex-wrap:wrap;column-gap:clamp(14px,2vw,28px);font-size:15px}
+  a{display:inline-flex;align-items:center;gap:4px;min-height:42px;font-weight:480}
+  a:hover{color:var(--muted)}
+  @media(max-width:460px){.socials{font-size:14px;column-gap:13px}a{gap:1px}a :global(svg){width:13px}}
+</style>

@@ -1,0 +1,55 @@
+---
+const stages=[
+  {title:'Why use a media server for screen sharing?', options:['It receives one upload and forwards it to the other three participants.','It stores the screen so people can join later.']},
+  {title:'Would that same design work for chat and files?',options:['Send everything through the video stream.','Use WebRTC data channels. A file needs its bytes in order, while a video needs timely frames.']},
+  {title:'If nobody records the meeting, what does the server do?',options:['It forwards live media so the presenter can upload once.','It keeps a permanent copy of each camera feed.']}
+]
+---
+<div id="interview" class="demo">
+  <div class="resume"><span>Sample résumé</span><strong>iConnect</strong><p class="note">Built four-person video rooms with chat and screen sharing.</p></div>
+  <div aria-live="polite">
+    {stages.map(({title,options},i)=><div class="round" hidden={i!==0}>
+      <small>{i===0?'Question 1 of 2':'Follow-up · 2 of 2'}</small>
+      <h3 tabindex="-1">{title}</h3>
+      {options.map((option,j)=><button class="requires-js" data-correct={i%2===j?'yes':'no'}>{option}</button>)}
+    </div>)}
+    <div class="report" hidden>
+      <small>Sample scorecard</small>
+      <h3 tabindex="-1"></h3>
+      <p></p>
+      <button class="control filled">New attempt</button>
+    </div>
+  </div>
+</div>
+<script>
+  const rounds=document.querySelectorAll<HTMLElement>('#interview .round')
+  const report=document.querySelector<HTMLElement>('#interview .report')!
+  function moveTo(panel:HTMLElement){
+    rounds.forEach(round=>round.hidden=panel!==round)
+    report.hidden=panel!==report
+    panel.querySelector('h3')!.focus({preventScroll:true})
+  }
+  rounds.forEach((round,i)=>round.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+    const correct=button.dataset.correct==='yes'
+    if(!i)return moveTo(rounds[correct?1:2])
+    const score=Number(i===1)+Number(correct)
+    report.querySelector('h3')!.textContent=score+' of 2 decisions explained'
+    report.querySelector('p')!.textContent=[
+      'Revisit the role of a forwarding server. Trace one screen upload from the presenter to three viewers. The server can forward it live without storing a recording.',
+      i===1?'You explained the single upload. Review how chat and files can use reliable data channels while video prioritizes low delay.':'You identified forwarding in the follow-up. Lead with the upload cost next time and explain how forwarding differs from recording.',
+      'You explained both upload cost and delivery requirements. A useful next question is how the system behaves when one viewer’s connection slows down.'
+    ][score]
+    moveTo(report)
+  }))
+  report.querySelector('button')!.onclick=()=>moveTo(rounds[0])
+</script>
+<style>
+  #interview{min-width:0;background:var(--wash);border:0}
+  .resume{display:grid;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:26px}
+  .resume span,small{color:var(--muted);font-size:14px}
+  .resume strong{font-size:23px;letter-spacing:-.04em}
+  h3{font-size:clamp(21px,1.8vw,28px);line-height:1.22;margin-block:10px 20px}
+  .round button{display:block;width:100%;text-align:left;font-size:16px;line-height:1.45;padding:15px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-top:10px}
+  .round button:hover{border-color:var(--ink)}
+  .report p{margin-bottom:24px}
+</style>

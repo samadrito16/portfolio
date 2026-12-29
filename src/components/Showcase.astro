@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import Ambient from './Ambient.astro'
 import Film from './Film.astro'
 import ProductMark from './ProductMark.astro'
 import { projects } from '../data/projects'
@@ -8,23 +9,21 @@ const order = ['iconnect','justspeak','codewise'] as const
 const lineup = order.map(slug => projects.find(project => project.slug === slug)!)
 const headlines = {
   iconnect: 'Share your screen. Keep everyone in view.',
-  justspeak: 'Dictate in the languages you mix.',
-  codewise: 'Find the bug. Explain the fix.',
+  justspeak: 'Dictate from chat to code.',
+  codewise: 'Debug with Live AI in your editor.',
 } as const
 ---
-<section id="featured" aria-labelledby="featured-title" aria-roledescription="carousel">
+<section id="featured" aria-labelledby="featured-title">
   <div class="feature-nav">
     <h2 id="featured-title">Featured products</h2>
-    <div class="switches" hidden>
-      <span class="count" aria-hidden="true"><b>01</b> / 03</span>
-      <button class="circle" aria-label="Previous product" data-step="-1"><Icon name="left" size={19}/></button>
-      <button class="circle" aria-label="Next product" data-step="1"><Icon name="right" size={19}/></button>
+    <div class="switches" role="tablist" aria-label="Featured products" hidden>
+      {lineup.map((project,i)=><button role="tab" id={'tab-'+project.slug}
+        aria-controls={'panel-'+project.slug} aria-selected={i===0?'true':'false'} tabindex={i===0?0:-1}>{project.name}</button>)}
     </div>
-    <div class="sr" aria-live="polite" aria-atomic="true"></div>
   </div>
   {lineup.map((project,i) =>
-    <article class:list={['slide',project.slug]} aria-label={project.name} aria-roledescription="slide" hidden={i!==0}>
-      <img class="landscape" src={withBase(`/images/${project.slug}.webp`)} alt="" width="1672" height="941" loading={i===0 ? 'eager' : 'lazy'}/>
+    <div class:list={['slide',project.slug]} role="tabpanel" id={'panel-'+project.slug} aria-label={project.name} hidden={i!==0}>
+      <Ambient slug={project.slug}/>
       <div class="feature-copy">
         <h3><ProductMark slug={project.slug}/>{project.name}</h3>
         <p>{headlines[order[i]]}</p>
@@ -34,38 +33,34 @@ const headlines = {
         </div>
       </div>
       <Film project={project} />
-    </article>
+    </div>
   )}
   <noscript><style is:inline>#featured .demo-link {display:none}</style></noscript>
 </section>
 <script>
   const showcase = document.querySelector<HTMLElement>('#featured')!
-  const slides = Array.from(showcase.querySelectorAll('article'))
+  const slides = Array.from(showcase.querySelectorAll<HTMLElement>('.slide'))
   const nav = showcase.querySelector<HTMLElement>('.switches')!
-  const status = showcase.querySelector<HTMLElement>('[aria-live]')!
-  let index = 0
-  function select(step: number) {
-    const current = slides[index]
-    // Swiping away from a focused link must not strand focus in the hidden slide.
-    if (current.contains(document.activeElement)) nav.querySelector('button')!.focus({preventScroll:true})
-    current.hidden = true
-    current.querySelector('figure')!.dispatchEvent(new Event('reset-film'))
-    index = (index + step + slides.length) % slides.length
-    const next = slides[index]
-    next.hidden = false
-    next.querySelector('figure')!.dispatchEvent(new Event('show-film'))
-    nav.querySelector('b')!.textContent = String(index+1).padStart(2,'0')
-    status.textContent = next.getAttribute('aria-label') + ', ' + (index+1) + ' of ' + slides.length
+  const tabs = Array.from(nav.querySelectorAll('button'))
+  let index=0
+  function select(next:number,focus=false){
+    if (slides[index].contains(document.activeElement)) focus=true
+    index=(next+slides.length)%slides.length
+    tabs.forEach((tab,i)=>{
+      const active=index===i
+      tab.setAttribute('aria-selected',String(active))
+      tab.tabIndex=active?0:-1
+      slides[i].hidden=!active
+    })
+    if(focus)tabs[index].focus({preventScroll:true})
   }
-  nav.hidden = false
-  nav.querySelectorAll('button').forEach(button => {
-    button.addEventListener('click', () => select(Number(button.dataset.step)))
-  })
-  showcase.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault()
-      select(event.key === 'ArrowLeft' ? -1 : 1)
-    }
+  nav.hidden=false
+  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>select(i)))
+  nav.addEventListener('keydown',event=>{
+    const moves:Record<string,number>={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:tabs.length-1}
+    if(!Object.hasOwn(moves,event.key))return
+    event.preventDefault()
+    select(moves[event.key],true)
   })
   let start: Touch | undefined
   showcase.addEventListener('touchstart', event => {
@@ -75,7 +70,7 @@ const headlines = {
     if (!start) return
     const end = event.changedTouches[0]
     const dx = end.clientX - start.clientX
-    if (Math.abs(dx)>60 && Math.abs(dx)>2*Math.abs(end.clientY-start.clientY)) select(dx<0 ? 1 : -1)
+    if (Math.abs(dx)>60 && Math.abs(dx)>2*Math.abs(end.clientY-start.clientY)) select(index+(dx<0 ? 1 : -1),nav.contains(document.activeElement))
     start = undefined
   })
 </script>
@@ -83,16 +78,14 @@ const headlines = {
   #featured { border-top: 1px solid var(--line); padding-bottom: clamp(50px,6vw,88px) }
   .feature-nav,.switches,.product-links,h3 { display: flex; align-items: center }
   .feature-nav { justify-content: space-between; margin: clamp(30px,3vw,46px) 0 28px }
-  .switches { gap: 9px }
-  .count { margin-right: 10px; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--muted); word-spacing: 3px }
-  .count b { color: var(--ink); font-weight: 550 }
-  .switches button { width: 40px; height: 40px; border-color: var(--outline); transition: background .22s,color .22s }
-  .switches button:hover { background: var(--ink); color: var(--paper) }
+  .switches { gap:4px }
+  .switches button { min-height:44px; border-radius:50px; font-size:16px; font-weight:490; padding:0 19px; color:var(--muted); transition:background .28s,color .28s }
+  .switches button:hover {background:var(--wash)}
+  .switches [aria-selected=true],.switches [aria-selected=true]:hover { background:var(--ink); color:var(--paper) }
   .slide { position: relative; isolation: isolate; display: grid; align-items: center; grid-template-columns: 45% 51%; gap: 4%; color: white; overflow: hidden; border-radius: 17px; background: #143833; padding: 6.2% 6.4%; animation: change .37s ease-out }
   .slide.justspeak { background: #8d2700 }
   .slide.codewise { background: #222 }
-  .landscape,.slide::before { z-index: -1; position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover }
-  .landscape { z-index: -2; animation: settle .9s cubic-bezier(.2,.8,.2,1) }
+  .slide::before { z-index: -1; position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover }
   .slide::before { content: ''; background: linear-gradient(105deg,#001915bb,#00171239 58%,#00120d0c) }
   .slide.justspeak::before { background: linear-gradient(105deg,#600f02a8,#9a18053b 65%,transparent) }
   .slide.codewise::before { background: linear-gradient(105deg,#000c,#16171956) }
@@ -106,11 +99,9 @@ const headlines = {
   .pill:hover { background: #eaeaea }
   .text-link:hover { color: white; text-decoration: underline; text-underline-offset: 4px }
   @keyframes change { from { opacity: .65 } }
-  @keyframes settle { from { transform: scale(1.055) } }
   @keyframes appear { from { opacity: .25; transform: translateY(8px) } }
   @media (min-width:761px) and (max-width:1000px) {
     .slide { padding: 8% 5% }
-    .slide :global(.film-toggle) { bottom: 10px; right: 10px }
     .product-links { gap: 11px }
     .product-links a { font-size: 13px; gap: 4px }
     .pill { padding: 0 12px; min-height: 40px }
@@ -118,17 +109,17 @@ const headlines = {
   @media (max-width:760px) {
     .feature-nav { margin: 28px 0 20px }
     .feature-nav h2 { font-size: clamp(22px,6.3vw,32px) }
-    .switches { gap: 6px }
-    .count { font-size: 12px; word-spacing: 0; margin-right: 2px }
-    .switches button { width: 34px; height: 34px }
-    .slide { grid-template-columns: 1fr; padding: 8% 7% 58px; gap: 24px; border-radius: 13px }
+    .feature-nav { align-items:flex-start; flex-direction:column; gap:16px }
+    .switches { gap:2px }
+    .switches button { font-size:clamp(13px,3.5vw,16px); padding:0 clamp(11px,3vw,17px) }
+    .slide { grid-template-columns: 1fr; padding: 8% 7% 10%; gap: 24px; border-radius: 13px }
     .feature-copy { display: flex; flex-direction: column; align-items: start }
-    .feature-copy p { font-size: clamp(28px,7.7vw,42px); min-height: 3.12em; display:flex; align-items:center; margin-block: .5em }
+    .feature-copy p { font-size: clamp(28px,7.7vw,42px); min-height: 2.3em; display:flex; align-items:center; margin-block: .5em }
     .product-links { gap: 16px; flex-wrap: nowrap }
     .product-links a { font-size: 13px; gap: 5px; min-height: 40px }
     .pill { padding-inline: 13px }
     .slide :global(.film) { max-width: 420px; width: 100%; justify-self: center }
     .slide::before { background: linear-gradient(#002621b0,transparent) }
   }
-  @media (max-width:380px) { .count { display:none } .product-links { gap: 10px } .product-links :global(.icon-right) { display:none } }
+  @media (max-width:380px) { .product-links { gap: 10px } .product-links :global(.icon-right) { display:none } }
 </style>
