@@ -6,7 +6,7 @@
 .launch :is(h1,h2,h3,p) { text-wrap: pretty }
 .launch p { font-size: clamp(17px,1.35vw,21px); line-height: 1.52; letter-spacing: -.023em }
 .launch h2 { font-size: clamp(38px,3.8vw,52px); letter-spacing: -.049em }
-.links,.headline h1,.download { display: flex; align-items: center }
+.links,.headline h1 { display: flex; align-items: center }
 .launch-hero { display: grid; grid-template-columns: 43% 52%; gap: 5%; align-items: center; margin: clamp(40px,4.6vw,72px) 0 var(--section) }
 .headline h1 { font-size: clamp(54px,5.65vw,86px); font-weight: 520; line-height: 1.05; letter-spacing: -.063em; gap: .19em }
 .headline h1 span { color: var(--brand); font-size: .87em }
@@ -33,7 +33,7 @@
 .codewise .stage .film { width: 100% }
 .codewise .headline :is(a:focus-visible,.text-link:hover) { color: white; outline-color: white }
 
-.chapter,.engineering,.download,.next { padding-block: var(--section) }
+.chapter,.engineering,.next { padding-block: var(--section) }
 .chapter { display: grid; gap: 6%; align-items: center; grid-template-columns: 36% 58% }
 .chapter .demo { margin: 0; min-width: 0 }
 .chapter.flip { grid-template-columns: 58% 36% }
@@ -46,20 +46,6 @@
 .section-intro p { text-wrap: balance }
 .launch .longform { display: block }
 .launch .longform .demo { margin-inline: auto; max-width: 800px }
-.engineering { display: grid; grid-template-columns: 35% 57%; gap: 8% }
-.engineering-intro ul { display: flex; flex-wrap: wrap; gap: 9px; margin: 22px 0 0; padding: 0; list-style: none }
-.engineering-intro li { border-radius: 6px; padding: 6px 10px; background: var(--wash); font-size: 14px }
-.notes summary { cursor:pointer; list-style:none; display:flex; gap:10px; align-items:center; justify-content:space-between; padding-block:24px; font-size:clamp(20px,1.7vw,26px); font-weight:515; letter-spacing:-.036em }
-.notes summary::-webkit-details-marker { display: none }
-.notes details:first-child summary { padding-top: 6px }
-.notes summary svg { transition: transform .23s }
-.notes summary:hover { color: var(--brand) }
-.notes details[open] svg { transform: rotate(45deg) }
-.notes details p { max-width: 36em; padding-bottom: 26px; animation: reveal .24s ease-out }
-.notes .text-link { margin-top: 22px }
-@keyframes reveal { from { transform: translateY(-4px); opacity: .3 } }
-.download { padding-block: 0; margin-bottom: var(--section); padding: clamp(30px,4.5vw,70px); background: var(--tint); border-radius: 18px; border: 0; gap: 20px; justify-content: space-between }
-.download p { max-width: 36em; margin-top: 14px; font-size: clamp(16px,1.23vw,19px) }
 .next { padding-block: clamp(32px,4.5vw,68px); display: grid; grid-template-columns: min(24%,220px) auto 40px; gap: var(--gap); align-items: center; color: var(--muted) }
 .next h2 { color: var(--ink); font-size: clamp(38px,3.8vw,52px); margin-top: 6px }
 .next .icon { transition: transform .25s; color: var(--ink) }
@@ -84,8 +70,6 @@
   .headline h1,.codewise .headline h1 { font-size: clamp(43px,10.3vw,68px) }
   .headline p { margin-block: 17px 24px }
   .iconnect .headline { margin-bottom: 30px }
-  .engineering { grid-template-columns: 1fr; gap: 32px }
-  .download { flex-direction: column; align-items: flex-start }
 }
 @media (max-width: 600px) {
   .launch-hero,.iconnect .launch-hero { margin-block: 28px 48px }
@@ -104,7 +88,4 @@
   .next h2 { font-size: clamp(30px,8vw,38px) }
   .next .cover { aspect-ratio: 1.25; border-radius: 8px }
   .next .icon { width: 24px }
-}
-@media (max-width: 360px) {
-  .links .release-name { display: none }
 }

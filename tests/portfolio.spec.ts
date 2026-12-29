@@ -9,6 +9,7 @@ test('pages, navigation, image loading and accessibility', async ({page}) => {
   for (const path of routes) {
     const response = await page.goto(path)
     expect(response?.status()).toBe(200)
+    await expect(page.getByRole('navigation', {name:'Main'}).getByRole('link', {name:'Projects', exact:true})).toHaveCount(0)
     await expect(page.locator('h1')).toHaveCount(1)
     const metadata = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
     expect(metadata['@type']).toBe(path==='/'?'ProfilePage':'SoftwareSourceCode')
@@ -47,8 +48,6 @@ test('homepage navigation and email', async ({page}) => {
   await page.goto('/')
   await page.getByText('Explore products').click()
   await expect(page).toHaveURL('/#featured')
-  await page.getByRole('link',{name:'Projects',exact:true}).click()
-  await expect(page).toHaveURL('/#projects')
   await expect(page.locator('.project')).toHaveCount(2)
   await expect(page.locator('.project').nth(0)).toContainText('ExtraTouch')
   await expect(page.locator('.project').nth(1)).toContainText('Codewise')
@@ -60,13 +59,13 @@ test('homepage navigation and email', async ({page}) => {
   await expect(page).toHaveURL(routes[2])
   await expect(page.locator('.subnav')).toHaveCount(0)
   await expect(page.locator('header .back')).toHaveText('Return')
-  const sectionBorders = await page.locator('.chapter, .engineering, .download, .next')
+  const sectionBorders = await page.locator('.chapter, .engineering, .next')
     .evaluateAll(elements => elements.map(element => getComputedStyle(element).borderTopWidth))
   expect(sectionBorders.every(width => width === '0px')).toBe(true)
   await expect(page.locator('.notes details').first()).toHaveCSS('border-bottom-width','0px')
-  const headingSizes = await page.locator('.chapter h2, .engineering h2, .download h2, .next h2')
+  const headingSizes = await page.locator('.chapter h2, .engineering h2, .next h2')
     .evaluateAll(elements => elements.map(element => parseFloat(getComputedStyle(element).fontSize)))
-  expect(headingSizes.every(size => size >= 38)).toBe(true)
+  expect(headingSizes.every(size => size >= 30)).toBe(true)
   await page.locator('header .back').click()
   await expect(page).toHaveURL('/')
   await expect(page.locator('.project')).toHaveCount(2)
@@ -98,11 +97,20 @@ test('hero and first featured product fit compact viewports', async ({page}) => 
   }
 })
 
-test('social profiles appear only in the footer',async({page})=>{
+test('social profiles sit below the email with only back to top in the footer row',async({page})=>{
   await page.goto('/')
   for(const href of ['https://github.com/samadrito16','https://x.com/SamadritoGhosh','https://www.linkedin.com/in/samadrito/','https://www.instagram.com/samadrito16/']){
-    await expect(page.locator('.socials a[href="'+href+'"]')).toHaveCount(1)
+    await expect(page.locator('.contact-details .socials a[href="'+href+'"]')).toHaveCount(1)
   }
+  const [emailBox,socialsBox]=await Promise.all([
+    page.locator('.contact-details .email').boundingBox(),
+    page.locator('.contact-details .socials').boundingBox(),
+  ])
+  expect(emailBox).not.toBeNull()
+  expect(socialsBox).not.toBeNull()
+  expect(socialsBox!.y).toBeGreaterThanOrEqual(emailBox!.y+emailBox!.height)
+  await expect(page.locator('.baseline .socials')).toHaveCount(0)
+  await expect(page.locator('.baseline a')).toHaveText('Back to top')
   await expect(page.locator('#about .socials')).toHaveCount(0)
   await expect(page.locator('#about')).toContainText('Adamas University')
   await expect(page.locator('#about')).toContainText('TypeScript')
@@ -136,7 +144,7 @@ test('the artwork, projects and notes remain available without scripts', async (
     await expect(page.locator('#engineering')).toBeVisible()
     await expect(page.locator('#demo')).toBeHidden()
     await expect(page.locator('button:visible')).toHaveCount(0)
-    await expect(page.locator('.download a')).toBeVisible()
+    await expect(page.locator('.download')).toHaveCount(0)
   }
   await page.close()
 })

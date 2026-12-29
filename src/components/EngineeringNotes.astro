@@ -1,0 +1,189 @@
+---
+import type { EngineeringNote } from '../data/projects'
+
+interface Props {
+  stack: readonly string[]
+  details: readonly EngineeringNote[]
+}
+
+const { stack, details } = Astro.props
+
+/** Split paragraph prose into natural clause/sentence phrases for scroll-scrubbed highlighting. */
+function splitPhrases(text: string): string[] {
+  const raw = text.split(/(?<=[.!?—;,])\s+/)
+  const out: string[] = []
+  for (const part of raw) {
+    if (out.length > 0 && (part.length < 22 || out[out.length - 1].length < 22)) {
+      out[out.length - 1] += ' ' + part
+    } else {
+      out.push(part)
+    }
+  }
+  return out
+}
+---
+<section id="engineering" class="engineering" aria-labelledby="engineering-title">
+  <div class="engineering-head">
+    <h2 id="engineering-title">Engineering notes</h2>
+    <ul class="stack">{stack.map(tool => <li>{tool}</li>)}</ul>
+  </div>
+  <ol class="story-list">
+    {details.map(([heading, , copy], i) => {
+      const phrases = splitPhrases(copy)
+      return (
+        <li class="story-beat" data-step={i} data-state={i === 0 ? 'active' : 'upcoming'}>
+          <h3>{heading}</h3>
+          <p>
+            {phrases.map((phrase, j) => (
+              <><span class="phrase">{phrase}</span>{j < phrases.length - 1 ? ' ' : ''}</>
+            ))}
+          </p>
+        </li>
+      )
+    })}
+  </ol>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#engineering')
+  if (section) {
+    const beats = Array.from(section.querySelectorAll<HTMLElement>('.story-beat')).map(el => ({
+      el,
+      heading: el.querySelector<HTMLElement>('h3')!,
+      body: el.querySelector<HTMLElement>('p')!,
+      phrases: Array.from(el.querySelectorAll<HTMLElement>('.phrase')),
+      maxProgress: 0,
+    }))
+
+    if (beats.length) {
+      section.dataset.storyReady = 'true'
+      let raf = 0
+      let activeIndex = -1
+
+      const isReduced = () =>
+        document.documentElement.dataset.motion === 'reduce' ||
+        (!document.documentElement.dataset.motion &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+
+      const clamp01 = (v: number) => (v <= 0 ? 0 : v >= 1 ? 1 : v)
+
+      const update = () => {
+        raf = 0
+        const vh = window.innerHeight || 800
+        const focal = vh * 0.44
+        const firstRect = beats[0].el.getBoundingClientRect()
+        const lastRect = beats[beats.length - 1].el.getBoundingClientRect()
+        const atBottom = window.scrollY + vh >= document.documentElement.scrollHeight - 24
+
+        let next = 0
+        if (firstRect.top > focal) {
+          next = 0
+        } else if (lastRect.bottom <= vh * 0.78 || atBottom) {
+          next = beats.length - 1
+        } else {
+          let bestDist = Infinity
+          for (let i = 0; i < beats.length; i++) {
+            const r = beats[i].el.getBoundingClientRect()
+            const center = (r.top + r.bottom) * 0.5
+            const dist = Math.abs(center - focal)
+            if (dist < bestDist) {
+              bestDist = dist
+              next = i
+            }
+          }
+        }
+
+        if (next !== activeIndex) {
+          activeIndex = next
+          for (let i = 0; i < beats.length; i++) {
+            beats[i].el.dataset.state = i < next ? 'past' : i === next ? 'active' : 'upcoming'
+          }
+        }
+
+        if (isReduced()) {
+          for (const beat of beats) {
+            beat.heading.style.opacity = ''
+            beat.heading.style.transform = ''
+            beat.body.style.opacity = ''
+            beat.body.style.transform = ''
+            for (const phrase of beat.phrases) {
+              phrase.style.opacity = ''
+            }
+          }
+          return
+        }
+
+        for (const beat of beats) {
+          const rect = beat.el.getBoundingClientRect()
+          const raw = atBottom && rect.top < vh
+            ? 1
+            : clamp01((vh * 0.9 - rect.top) / (vh * 0.58))
+          if (raw > beat.maxProgress) beat.maxProgress = raw
+
+          const progress = beat.maxProgress
+          const headT = clamp01(progress / 0.28)
+          const headEase = 1 - Math.pow(1 - headT, 3)
+          const bodyT = clamp01((progress - 0.04) / 0.34)
+          const bodyEase = 1 - Math.pow(1 - bodyT, 3)
+
+          if (progress <= 0) {
+            beat.heading.style.opacity = '0'
+            beat.heading.style.transform = 'translate3d(0, 20px, 0)'
+            beat.body.style.opacity = '0'
+            beat.body.style.transform = 'translate3d(0, 16px, 0)'
+          } else {
+            beat.heading.style.opacity = String(headEase)
+            beat.heading.style.transform = `translate3d(0, ${(1 - headEase) * 20}px, 0)`
+            beat.body.style.opacity = String(0.35 + 0.65 * bodyEase)
+            beat.body.style.transform = `translate3d(0, ${(1 - bodyEase) * 16}px, 0)`
+          }
+
+          const count = beat.phrases.length
+          for (let j = 0; j < count; j++) {
+            const start = 0.08 + (j / Math.max(1, count)) * 0.64
+            const pt = clamp01((progress - start) / 0.26)
+            const ease = 1 - Math.pow(1 - pt, 2.2)
+            beat.phrases[j].style.opacity = progress <= 0 ? '0' : String(0.24 + 0.76 * ease)
+          }
+        }
+      }
+
+      const schedule = () => {
+        if (!raf) raf = requestAnimationFrame(update)
+      }
+
+      window.addEventListener('scroll', schedule, { passive: true })
+      window.addEventListener('resize', schedule, { passive: true })
+      document.addEventListener('motionchange', update)
+      window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', update)
+      update()
+    }
+  }
+</script>
+
+<style>
+  .engineering { padding-block: var(--section); border-top: 0 }
+  .engineering-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 28px; margin-bottom: clamp(64px, 8vw, 120px) }
+  .engineering-head h2 { font-size: clamp(46px, 6.2vw, 90px); font-weight: 540; line-height: .96; letter-spacing: -.058em }
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none }
+  .stack li { border-radius: 6px; padding: 6px 11px; background: var(--wash); font-size: 14px; color: var(--ink) }
+  .story-list { list-style: none; padding: 0; margin: 0; display: grid; gap: clamp(64px, 8vw, 120px) }
+  .story-beat { display: grid; gap: clamp(14px, 1.8vw, 22px) }
+  .story-beat h3 { font-size: clamp(24px, 2.55vw, 38px); font-weight: 530; line-height: 1.12; letter-spacing: -.042em; color: var(--ink); will-change: opacity, transform }
+  .story-beat p { font-size: clamp(19px, 1.75vw, 26px); line-height: 1.45; letter-spacing: -.025em; color: var(--ink); text-wrap: pretty; will-change: opacity, transform }
+  .phrase { display: inline; will-change: opacity }
+  :global(:root[data-motion="reduce"]) .story-beat h3,
+  :global(:root[data-motion="reduce"]) .story-beat p,
+  :global(:root[data-motion="reduce"]) .phrase { opacity: 1 !important; transform: none !important }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-motion])) .story-beat h3,
+    :global(:root:not([data-motion])) .story-beat p,
+    :global(:root:not([data-motion])) .phrase { opacity: 1 !important; transform: none !important }
+  }
+  @media (max-width: 760px) {
+    .engineering-head { margin-bottom: 48px }
+    .story-list { gap: 48px }
+    .story-beat h3 { font-size: clamp(22px, 6vw, 30px) }
+    .story-beat p { font-size: clamp(18px, 4.6vw, 22px); line-height: 1.44 }
+  }
+</style>

@@ -105,23 +105,30 @@ test('only horizontal swipes change slides', async ({page}) => {
   await expect(active).toHaveAccessibleName('iConnect')
 })
 
-test('product launches, source links and engineering notes', async ({page}) => {
+test('product launches and engineering notes', async ({page}) => {
   for (const name of [...featured,'ExtraTouch']) {
     const path = '/projects/'+name.toLowerCase()+'/'
     await page.goto(path)
     await expect(page.locator('h1')).toHaveText(name)
-    const source = await page.locator('#engineering .text-link').getAttribute('href')
-    expect(source?.toLowerCase()).toContain('https://github.com/samadrito16/'+name.toLowerCase())
-    const action = page.locator('.download a')
+    const action = page.locator('.headline a[target]')
     const url = await action.getAttribute('href')
     expect(url).toMatch(name==='JustSpeak'||name==='ExtraTouch'?/releases\/tag\/v[0-9.]+$/:/#(getting-started|run-locally)$/)
-    await expect(page.locator('.headline a[target]')).toHaveAttribute('href',url!)
     await expect(page.locator('.headline .demo-jump')).toBeInViewport()
     await page.locator('.headline .demo-jump').click()
     await expect(page).toHaveURL(path+'#demo')
     await expect(page.locator('#demo')).toBeInViewport()
-    const last = page.locator('.notes details').last()
-    await last.locator('summary').click()
+    if (name === 'iConnect') {
+      await expect(page.locator('#demo .eyebrow')).toHaveCount(0)
+      await expect(page.locator('#demo .disclaimer')).toHaveCount(0)
+    }
+    const beats = page.locator('#engineering .story-beat')
+    await expect(beats).toHaveCount(9)
+    const engineeringHeadingSize = await page.locator('#engineering-title').evaluate(element => parseFloat(getComputedStyle(element).fontSize))
+    expect(engineeringHeadingSize).toBeGreaterThanOrEqual(38)
+    await expect(page.locator('#engineering .story-bar, #engineering .beat-kicker, #engineering .engineering-foot')).toHaveCount(0)
+    const last = beats.last()
+    await last.scrollIntoViewIfNeeded()
+    await expect(last).toHaveAttribute('data-state', 'active')
     await expect(last.locator('p')).toBeVisible()
   }
 })

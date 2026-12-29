@@ -73,7 +73,6 @@ const structured = {
     <header class="wrap">
       {project && <a class="back" href={withBase('/')}><Icon name="left" size={17}/> Return</a>}
       <nav aria-label="Main">
-        <a href={withBase('/#projects')}>Projects</a>
         <a href={withBase('/#about')}>About</a>
         <a class="pill outline" href="#contact">Get in touch <Icon name="up-right" size={16}/></a>
         <Appearance />
@@ -83,17 +82,19 @@ const structured = {
     <footer class="wrap" id="contact">
       <div class="contact">
         <h2>Get in touch</h2>
-        <div class="email">
-          <a href={`mailto:${email}`}>{email}<Icon name="up-right" size={24}/></a>
-          <button class="circle copy-email" hidden aria-label="Copy email address" title="Copy email address" data-email={email}>
-            <Icon name="copy" size={16}/><Icon name="check" size={16}/>
-          </button>
-          <span class="copy-status" role="status"></span>
+        <div class="contact-details">
+          <div class="email">
+            <a href={`mailto:${email}`}>{email}<Icon name="up-right" size={24}/></a>
+            <button class="circle copy-email" hidden aria-label="Copy email address" title="Copy email address" data-email={email}>
+              <Icon name="copy" size={16}/><Icon name="check" size={16}/>
+            </button>
+            <span class="copy-status" role="status"></span>
+          </div>
+          <Socials/>
         </div>
       </div>
       <div class="baseline">
         <small>© {new Date().getFullYear()} Samadrito Ghosh</small>
-        <Socials/>
         <a href="#top">Back to top <Icon name="up" size={16}/></a>
       </div>
     </footer>

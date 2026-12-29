@@ -62,7 +62,6 @@ function paths(hub:boolean) {
     )}
   </div>
 </div>
-<small class="disclaimer">Simulated call with sample participants. Your camera, microphone and files stay private.</small>
 <script>
   const sim=document.querySelector<HTMLElement>('.sim')!
   new IntersectionObserver(([entry])=>sim.toggleAttribute('data-moving',entry.isIntersecting)).observe(sim)
