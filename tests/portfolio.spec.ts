@@ -43,30 +43,81 @@ test('pages, navigation, image loading and accessibility', async ({page}) => {
   expect(errors).toEqual([])
 })
 
-test('animation, project views, navigation and email', async ({page}) => {
+test('homepage navigation and email', async ({page}) => {
   await page.goto('/')
   await page.getByText('Explore products').click()
   await expect(page).toHaveURL('/#featured')
   await page.getByRole('link',{name:'Projects',exact:true}).click()
   await expect(page).toHaveURL('/#projects')
-  await page.getByRole('button', {name: 'List view'}).click()
+  await expect(page.locator('.project')).toHaveCount(2)
+  await expect(page.locator('.project').nth(0)).toContainText('ExtraTouch')
+  await expect(page.locator('.project').nth(1)).toContainText('Codewise')
+  await expect(page.locator('.project .platform, .project .icon-up-right')).toHaveCount(0)
+  await expect(page.locator('.project').first()).toHaveCSS('border-top-width','0px')
+  await expect(page.locator('.actions .text-link .icon-up-right')).toHaveCount(0)
+  await expect(page.locator('.views')).toHaveCount(0)
   await page.locator('.project').first().click()
-  await expect(page).toHaveURL(routes[1])
-  await page.getByText('All projects').click()
-  await expect(page.locator('.projects')).toHaveAttribute('data-layout', 'list')
-  await page.getByRole('button', {name: 'Grid view'}).click()
-  await expect(page.locator('.projects')).toHaveAttribute('data-layout', 'grid')
+  await expect(page).toHaveURL(routes[2])
+  await expect(page.locator('.subnav')).toHaveCount(0)
+  await expect(page.locator('header .back')).toHaveText('Return')
+  const sectionBorders = await page.locator('.chapter, .engineering, .download, .next')
+    .evaluateAll(elements => elements.map(element => getComputedStyle(element).borderTopWidth))
+  expect(sectionBorders.every(width => width === '0px')).toBe(true)
+  await expect(page.locator('.notes details').first()).toHaveCSS('border-bottom-width','0px')
+  const headingSizes = await page.locator('.chapter h2, .engineering h2, .download h2, .next h2')
+    .evaluateAll(elements => elements.map(element => parseFloat(getComputedStyle(element).fontSize)))
+  expect(headingSizes.every(size => size >= 38)).toBe(true)
+  await page.locator('header .back').click()
+  await expect(page).toHaveURL('/')
+  await expect(page.locator('.project')).toHaveCount(2)
   await page.getByText('Get in touch').first().click()
   await expect(page.locator('.email a')).toHaveAttribute('href','mailto:contact.samadrito@gmail.com')
   await expect(page.locator('.email a')).toBeInViewport()
 })
 
-test('social profiles in About and the footer',async({page})=>{
+test('hero and first featured product fit compact viewports', async ({page}) => {
+  await page.setViewportSize({width:1366,height:768})
+  await page.goto('/')
+  const laptopHeroHeight = await page.locator('.intro').evaluate(element => element.getBoundingClientRect().height)
+  const visibleSlideRatio = await page.locator('.slide:not([hidden])').evaluate(element => {
+    const rect = element.getBoundingClientRect()
+    return Math.max(0, Math.min(innerHeight, rect.bottom) - Math.max(0, rect.top)) / rect.height
+  })
+  expect(laptopHeroHeight).toBeLessThan(360)
+  expect(visibleSlideRatio).toBeGreaterThanOrEqual(0.6)
+
+  for (const viewport of [{width:390,height:844},{width:320,height:740}]) {
+    await page.setViewportSize(viewport)
+    const {heroHeight, sculptureWidth, introWidth} = await page.locator('.intro').evaluate(element => ({
+      heroHeight: element.getBoundingClientRect().height,
+      introWidth: element.getBoundingClientRect().width,
+      sculptureWidth: element.querySelector('.sculpture')!.getBoundingClientRect().width,
+    }))
+    expect(heroHeight).toBeLessThan(500)
+    expect(sculptureWidth).toBeLessThan(introWidth * 0.8)
+  }
+})
+
+test('social profiles appear only in the footer',async({page})=>{
   await page.goto('/')
   for(const href of ['https://github.com/samadrito16','https://x.com/SamadritoGhosh','https://www.linkedin.com/in/samadrito/','https://www.instagram.com/samadrito16/']){
-    await expect(page.locator('.socials a[href="'+href+'"]')).toHaveCount(2)
+    await expect(page.locator('.socials a[href="'+href+'"]')).toHaveCount(1)
   }
-  await expect(page.locator('#about')).toContainText('Live AI')
+  await expect(page.locator('#about .socials')).toHaveCount(0)
+  await expect(page.locator('#about')).toContainText('Adamas University')
+  await expect(page.locator('#about')).toContainText('TypeScript')
+  await expect(page.locator('#about a[href="#contact"]')).toHaveCount(1)
+  const metadata = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)
+  expect(metadata.mainEntity.alumniOf.name).toBe('Adamas University')
+})
+
+test('featured products and project list do not repeat projects', async ({page}) => {
+  await page.goto('/')
+  await expect(page.locator('#featured .slide')).toHaveCount(2)
+  await expect(page.getByRole('tab', {name:'iConnect'})).toHaveCount(1)
+  await expect(page.getByRole('tab', {name:'JustSpeak'})).toHaveCount(1)
+  await expect(page.getByRole('tab', {name:'Codewise'})).toHaveCount(0)
+  await expect(page.locator('.project')).toHaveCount(2)
 })
 
 test('the artwork, projects and notes remain available without scripts', async ({ browser, baseURL, viewport }) => {
@@ -74,9 +125,9 @@ test('the artwork, projects and notes remain available without scripts', async (
   await page.goto('/')
   await expect(page.locator('html')).toHaveCSS('background-color','rgb(27, 27, 26)')
   await expect(page.locator('.still')).toBeVisible()
-  await expect(page.locator('.motion-setting')).toBeHidden()
-  await expect(page.locator('.views')).toBeHidden()
-  await expect(page.locator('.project:visible')).toHaveCount(4)
+  await expect(page.locator('.motion-setting')).toHaveCount(0)
+  await expect(page.locator('.views')).toHaveCount(0)
+  await expect(page.locator('.project:visible')).toHaveCount(2)
   await expect(page.locator('.slide:visible .film-art')).toBeVisible()
   await expect(page.locator('.switches')).toBeHidden()
   for (const path of routes.slice(1)) {

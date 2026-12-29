@@ -6,25 +6,71 @@ const {project} = Astro.props
 ---
 <section class="chapter longform" id="demo">
   <div class="section-intro">
-    <span class="eyebrow">ExtraTouch playground</span>
     <h2>{project.title}</h2>
     <p>{project.demo}</p>
   </div>
   <Touch/>
 </section>
-<section class="chapter">
+<section class="chapter anatomy-chapter">
   <div class="explanation">
     <h2>Shortcuts that follow your work</h2>
     <p>{project.story}</p>
   </div>
-  <ol>
-    <li><strong>Top row</strong>Assign up to eight buttons to the shortcuts you use most.</li>
-    <li><strong>Three edges</strong>Slide a finger along the left, right or bottom edge to adjust a setting or move through content.</li>
-    <li><strong>Drawing pad</strong>Teach the center a shape with three strokes, then draw it again to trigger an action.</li>
-  </ol>
+  <div class="anatomy">
+    <div class="blueprint" aria-hidden="true">
+      <div class="zone-row">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="zone-edge zone-left"><i></i></div>
+      <div class="zone-pad">
+        <svg viewBox="0 0 260 120" fill="none">
+          <path d="M52 72Q96 98 122 100Q162 66 208 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 7"/>
+          <circle cx="52" cy="72" r="4.5" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="zone-edge zone-right"><i></i></div>
+      <div class="zone-edge zone-bottom"><i></i></div>
+    </div>
+    <ol class="zones">
+      <li class="zone-item-row">
+        <strong>Top row</strong>
+        <span>Assign up to eight buttons to the shortcuts you use most.</span>
+      </li>
+      <li class="zone-item-edges">
+        <strong>Three edges</strong>
+        <span>Slide a finger along the left, right or bottom edge to adjust a setting or move through content.</span>
+      </li>
+      <li class="zone-item-pad">
+        <strong>Drawing pad</strong>
+        <span>Teach the center a shape with three strokes, then draw it again to trigger an action.</span>
+      </li>
+    </ol>
+  </div>
 </section>
 <style>
-  ol{list-style:none;padding:0;display:grid;gap:22px}
-  li{color:var(--muted);line-height:1.55;font-size:17px;border-left:2px solid var(--brand);padding-left:20px}
-  strong{display:block;color:var(--ink);font-size:21px;font-weight:515;letter-spacing:-.03em}
+  .anatomy{display:grid;gap:24px;min-width:0}
+  .blueprint{display:grid;grid-template-columns:10% minmax(0,1fr) 10%;grid-template-rows:16% minmax(0,1fr) 14%;gap:8px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);width:100%;aspect-ratio:16/10;color:var(--muted)}
+  .zone-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .zone-row span,.zone-edge,.zone-pad{border-radius:8px;background:var(--wash);border:1px solid transparent;transition:border-color .2s,background-color .2s,color .2s}
+  .zone-edge{display:grid;place-items:center}
+  .zone-edge i{display:block;border-radius:99px;background:currentColor;opacity:.45;transition:opacity .2s,background-color .2s}
+  .zone-left{grid-column:1;grid-row:2}
+  .zone-right{grid-column:3;grid-row:2}
+  .zone-left i,.zone-right i{width:3px;height:38%}
+  .zone-bottom{grid-column:1/-1;grid-row:3}
+  .zone-bottom i{height:3px;width:24%}
+  .zone-pad{grid-column:2;grid-row:2;display:grid;place-items:center;padding:12px}
+  .zone-pad svg{width:76%;height:auto;max-height:100%;opacity:.72;transition:opacity .2s,color .2s}
+  .zones{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .zones li{display:grid;align-content:start;gap:6px;font-size:15px;line-height:1.52;color:var(--muted);transition:color .2s}
+  .zones strong{color:var(--ink);font-size:17px;font-weight:540;letter-spacing:-.025em}
+  .anatomy:has(.zone-item-row:hover) .zone-row span,
+  .anatomy:has(.zone-item-edges:hover) .zone-edge,
+  .anatomy:has(.zone-item-pad:hover) .zone-pad{border-color:var(--brand);background:var(--tint)}
+  .anatomy:has(.zone-item-edges:hover) .zone-edge i{background:var(--brand);opacity:1}
+  .anatomy:has(.zone-item-pad:hover) .zone-pad svg{color:var(--brand);opacity:1}
+  @media(max-width:720px){
+    .blueprint{gap:6px;padding:10px;border-radius:14px}
+    .zones{grid-template-columns:1fr;gap:18px}
+  }
 </style>

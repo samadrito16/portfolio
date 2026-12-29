@@ -34,11 +34,11 @@ const questions=[
   </div>
   <div class="assistant">
     <div class="bar"><strong>Live AI</strong><span class="wave" aria-hidden="true">{Array.from({length:36},(_,i)=><i style={`height:${20+80*Math.sin(i*.46)**2}%`}></i>)}</span></div>
-    <label><input type="checkbox" id="share-context"/>Share sample code and test output</label>
+    <label><input type="checkbox" id="share-context" checked/>Share sample code and test output</label>
     <div class="questions" role="group" aria-label="Ask Live AI">
-      {questions.map(([question,answer])=><button aria-pressed="false" data-answer={answer} disabled>{question}</button>)}
+      {questions.map(([question,answer])=><button aria-pressed="false" data-answer={answer}>{question}</button>)}
     </div>
-    <div id="answer" aria-live="polite">Enable sharing to give the coach context, then choose a question.</div>
+    <div id="answer" aria-live="polite">The coach can see search.ts and the failed test. Ask about the highlighted call.</div>
     <div class="operations">
       <button class="primary" id="review-fix" hidden>Review suggested fix</button>
       <button class="primary" id="accept" hidden>Accept fix</button>
@@ -54,7 +54,8 @@ const questions=[
   const share=studio.querySelector<HTMLInputElement>('#share-context')!
   const questions=studio.querySelectorAll<HTMLButtonElement>('[data-answer]')
   const answer=studio.querySelector('#answer')!
-  const initial=answer.textContent
+  const initial='Enable sharing to give the coach context, then choose a question.'
+  const shared='The coach can see search.ts and the failed test. Ask about the highlighted call.'
   const output=studio.querySelector('#test-result')!
   const failure=output.textContent
   const run=button('#run')
@@ -75,7 +76,7 @@ const questions=[
     answer.textContent=message
     if(step==='start')questions.forEach(q=>q.setAttribute('aria-pressed','false'))
   }
-  share.onchange=()=>show('start',share.checked?'The coach can see search.ts and the failed test. Ask about the highlighted call.':initial)
+  share.onchange=()=>show('start',share.checked?shared:initial)
   questions.forEach(button=>button.onclick=()=>{
     questions.forEach(q=>q.setAttribute('aria-pressed',String(q===button)))
     show('inspect',button.dataset.answer!)
@@ -134,8 +135,8 @@ const questions=[
   }
   get('#reset').onclick=()=>{
     output.textContent=failure
-    share.checked=false
-    show('start',initial)
+    share.checked=true
+    show('start',shared)
     share.focus()
   }
 </script>

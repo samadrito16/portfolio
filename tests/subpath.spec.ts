@@ -29,7 +29,7 @@ test('Pages subpath serves routes, media, fonts and relative navigation',async({
     await expect(page.getByRole('switch')).toBeVisible()
   }
   await page.locator('.back').click()
-  await expect(page).toHaveURL(origin.href+'#projects')
+  await expect(page).toHaveURL(origin.href)
   await page.getByRole('tab',{name:'iConnect'}).click()
   await page.locator('.slide:visible .demo-link').click()
   await expect(page).toHaveURL(origin.href+'projects/iconnect/#demo')

@@ -10,15 +10,21 @@ import font from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2
 interface Props { title?: string; description?: string; cover?: string; project?: Project }
 const {
   title = 'Samadrito Ghosh — Software Developer',
-  description = 'Software developer and computer science student based in Kolkata, India. Explore my work in on-device speech, gesture interfaces and web applications.',
+  description = 'CS student in Kolkata building on-device speech, gesture and AI-assisted coding tools.',
   cover = '/images/portfolio.png',
   project,
 } = Astro.props
 const imageUrl = Astro.site ? new URL(withBase(cover), Astro.site).href : withBase(cover)
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href
 const author = {
-  '@type': 'Person', name: 'Samadrito Ghosh', url: Astro.site ? new URL(withBase('/'), Astro.site).href : undefined, sameAs: socials.map(([,url])=>url),
-  jobTitle: 'Software developer', homeLocation: { '@type':'City', name:'Kolkata' },
+  '@type': 'Person',
+  name: 'Samadrito Ghosh',
+  url: Astro.site ? new URL(withBase('/'), Astro.site).href : undefined,
+  sameAs: socials.map(([,url])=>url),
+  jobTitle: 'Computer Science Undergraduate & Software Developer',
+  homeLocation: { '@type': 'City', name: 'Kolkata' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Adamas University' },
+  knowsAbout: ['C', 'C++', 'Java', 'TypeScript', 'React', 'Node.js', 'REST APIs', 'Swift', 'macOS', 'Data Structures and Algorithms'],
 }
 const structured = {
   '@context': 'https://schema.org',
@@ -46,8 +52,7 @@ const structured = {
       // Resolve saved preferences before the stylesheet paints the first frame.
       try {
         const saved = localStorage.getItem('appearance')
-        const mode = localStorage.getItem('motion')
-        document.documentElement.dataset.motion = mode === 'reduce' || (mode !== 'full' && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'reduce' : 'full'
+        document.documentElement.dataset.motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'full'
         if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved
       } catch {}
     </script>
@@ -66,9 +71,7 @@ const structured = {
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
-      <a class="brand" href={withBase('/')} aria-label="Samadrito Ghosh home">
-        <img src={withBase('/mark.svg')} width="40" height="36" alt="" />
-      </a>
+      {project && <a class="back" href={withBase('/')}><Icon name="left" size={17}/> Return</a>}
       <nav aria-label="Main">
         <a href={withBase('/#projects')}>Projects</a>
         <a href={withBase('/#about')}>About</a>
@@ -91,7 +94,6 @@ const structured = {
       <div class="baseline">
         <small>© {new Date().getFullYear()} Samadrito Ghosh</small>
         <Socials/>
-        <label hidden class="motion-setting"><input type="checkbox" id="quiet" /> Reduce motion</label>
         <a href="#top">Back to top <Icon name="up" size={16}/></a>
       </div>
     </footer>

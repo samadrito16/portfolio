@@ -1,5 +1,4 @@
 ---
-import Socials from '../components/Socials.astro'
 import Showcase from '../components/Showcase.astro'
 import Site from '../layouts/Site.astro'
 import Icon from '../components/Icon.astro'
@@ -10,12 +9,12 @@ import { withBase } from '../utils/url'
 <Site>
   <section class="intro" aria-labelledby="name">
     <div class="identity">
-      <h1 id="name">Samadrito<br/>Ghosh<span aria-hidden="true"></span></h1>
-      <p>Software developer and computer science student based in Kolkata, India.</p>
+      <h1 id="name">Samadrito<br/>Ghosh</h1>
+      <p>CS student in Kolkata building on-device speech, gesture and AI-assisted coding tools.</p>
       <div class="actions">
         <a class="pill" href="#featured">Explore products <Icon name="down"/></a>
         <a class="text-link" href={github} target="_blank" rel="noopener">
-          <Icon name="github" size={20}/> GitHub <Icon name="up-right" size={15}/>
+          <Icon name="github" size={20}/> GitHub
         </a>
       </div>
     </div>
@@ -29,14 +28,10 @@ import { withBase } from '../utils/url'
 
   <section id="projects" aria-labelledby="work-title">
     <div class="section-head">
-      <h2 id="work-title">All projects</h2>
-      <div class="views" role="group" aria-label="Project layout" hidden>
-        <button aria-label="Grid view" title="Grid view" aria-pressed="true" data-view="grid"><Icon name="grid" size={20}/></button>
-        <button aria-label="List view" title="List view" aria-pressed="false" data-view="list"><Icon name="list" size={20}/></button>
-      </div>
+      <h2 id="work-title">More projects</h2>
     </div>
-    <ul class="projects" data-layout="grid">
-      {projects.map((project) =>
+    <ul class="projects">
+      {projects.filter(project => project.slug !== 'iconnect' && project.slug !== 'justspeak').map((project) =>
         <li>
           <a class="project" href={withBase(`/projects/${project.slug}/`)}>
             <Cover project={project} />
@@ -44,8 +39,6 @@ import { withBase } from '../utils/url'
               <h3>{project.name}</h3>
               <p>{project.summary}</p>
             </div>
-            <span class="platform">{project.platform}</span>
-            <Icon name="up-right" size={22}/>
           </a>
         </li>
       )}
@@ -54,31 +47,14 @@ import { withBase } from '../utils/url'
   <section id="about">
     <h2>About me</h2>
     <div>
-      <p>I’m Samadrito, a computer science student in Kolkata. I build tools for writing code, working together and getting ideas onto the screen.</p>
-      <p>I kept losing my train of thought while copying errors out of my editor to ask for help. So I built <a href={withBase('/projects/codewise/')}>Codewise</a> with Live AI. I can ask why a test failed while the code and the results are still in front of me.</p>
-      <p>That same idea shaped <a href={withBase('/projects/justspeak/')}>JustSpeak</a>. A single sentence can move between Bengali and English. I wanted to dictate it just as naturally, without stopping to switch languages.</p>
-      <Socials />
+      <p>I am pursuing a B.Tech in Computer Science at Adamas University, focusing on systems fundamentals and software architecture.</p>
+      <p>Outside coursework, I build full-stack web applications with TypeScript, React, and Node.js alongside native macOS software in Swift. I am open to software engineering internships and early-career roles, so feel free to <a href="#contact">get in touch</a>.</p>
     </div>
   </section>
 </Site>
 
 <script>
   import { initSculpture } from '../scripts/sculpture'
-  const views = document.querySelector<HTMLElement>('.views')!
-  const list = document.querySelector<HTMLElement>('.projects')!
-  const buttons = views.querySelectorAll('button')
-  function switchLayout(layout: string) {
-    list.dataset.layout = layout
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(layout === button.dataset.view)))
-  }
-  views.hidden = false
-  try {
-    if (sessionStorage.getItem('project-layout') === 'list') switchLayout('list')
-  } catch { /* Storage is optional. */ }
-  buttons.forEach(button => button.addEventListener('click', () => {
-    switchLayout(button.dataset.view!)
-    try { sessionStorage.setItem('project-layout', list.dataset.layout!) } catch { /* Private browsing. */ }
-  }))
   initSculpture(document.querySelector('.sculpture')!)
 </script>
 
@@ -86,79 +62,61 @@ import { withBase } from '../utils/url'
   .intro { display: flex; align-items: center; position: relative; min-height: clamp(472px, 39vw, 580px); padding: 42px 0 65px }
   .identity { position: relative; z-index: 1; pointer-events: none }
   .identity > * { pointer-events: auto }
-  h1 { font-size: clamp(76px, 7.9vw, 118px); font-weight: 495; letter-spacing: -.061em; line-height: .93; margin-left: -.047em }
-  h1 span { display: inline-block; width: .115em; height: .115em; border-radius: 50%; background: var(--accent); margin-left: .055em }
+  h1 { font-size: clamp(84px, 8.8vw, 132px); font-weight: 495; letter-spacing: -.061em; line-height: .93; margin-left: -.047em }
   .intro p { max-width: 20.5em; font-size: clamp(19px, 1.58vw, 24px); line-height: 1.38; letter-spacing: -.032em; margin-top: 27px; color: light-dark(#50504f,#c3c1bd); text-wrap: pretty }
   .actions { display: flex; gap: 28px; align-items: center; margin-top: 31px }
   .actions .text-link { gap: 8px }
   .sculpture { position: absolute; width: 54%; aspect-ratio: 6/5; top: 49%; right: -1.8%; transform: translateY(-50%); user-select: none }
-  canvas,.sculpture :global(.still) { filter: var(--negative, none) }
+  .sculpture :global(.still) { filter: var(--negative, none) }
   canvas { display: block; width: 100%; height: 100% }
   .sculpture :global(.still) { position: absolute; inset: 0; width: 100%; height: 100% }
 
 
-  #projects, #about { border-top: 1px solid var(--line) }
-  .section-head { display: flex; align-items: center; justify-content: space-between; margin: clamp(30px, 3vw, 46px) 0 28px }
-  .views { display: flex; align-items: center; gap: 4px }
-  .views button { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; color: var(--muted); transition: color .2s, background .2s }
-  .views button[aria-pressed=true] { color: var(--ink); background: var(--selected) }
-  .views button:hover { color: var(--ink); background: var(--wash) }
-  .projects { padding: 0; list-style: none }
-  [data-layout=grid] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 50px var(--gap) }
-  .project { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 20px 12px }
-  .project :global(.cover) { grid-column: 1/-1; width: 100% }
-  .project :global(.icon) { margin-top: 5px; transition: transform .25s }
-  .project:hover :global(.icon) { transform: translate(2px, -2px) }
+  .section-head { display: flex; align-items: center; margin: clamp(30px, 3vw, 46px) 0 28px }
+  .section-head h2, #about h2 { font-size: clamp(36px,3.4vw,48px) }
+  .projects { display: grid; gap: 24px; padding: 0; list-style: none }
+  .project { display: grid; grid-template-columns: clamp(180px,18vw,240px) minmax(0,1fr); gap: clamp(24px,3vw,40px); align-items: center }
+  .project :global(.cover) { grid-column: auto; width: 100%; border-radius: 7px }
   .caption p { margin-top: 7px; line-height: 1.45; letter-spacing: -.02em }
-  .platform { display: none; color: var(--muted) }
-  [data-layout=list] .project { grid-template-columns: 150px 1fr 15% auto; gap: 28px; align-items: center; padding: 22px 0; border-top: 1px solid var(--line) }
-  [data-layout=list] .project :global(.cover) { grid-column: auto; border-radius: 7px }
-  [data-layout=list] .platform { display: block }
   #about { margin-top: var(--section); display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--gap); padding-block: var(--section) }
   #about p { font-size: clamp(18px,1.6vw,24px); letter-spacing: -.03em; line-height: 1.45; max-width: 32em }
   #about p:first-child { color: var(--ink) }
   #about p + p { margin-top: 1em }
-  #about :global(.socials) { margin-top: 22px }
   #about p a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--outline); text-underline-offset: 4px }
   #about p a:hover { text-decoration-color: var(--accent) }
   @media (min-width: 1100px) and (min-aspect-ratio: 5/3) and (max-height: 890px) {
-    .intro { min-height: clamp(445px, 56vh, 500px); padding: 37px 0 55px }
-    h1 { font-size: clamp(85px, 12.5vh, 108px) }
-    .intro p { font-size: clamp(19px, 2.55vh, 22px); margin-top: 22px }
-    .actions { margin-top: 26px }
-    .sculpture { width: min(53%, 69vh); right: 0 }
+    .intro { min-height: clamp(320px, 42vh, 380px); padding: 22px 0 34px }
+    h1 { font-size: clamp(84px, 12vh, 98px) }
+    .intro p { font-size: clamp(18px, 2.35vh, 20px); margin-top: 18px }
+    .actions { margin-top: 20px }
+    .sculpture { width: min(45%, 52vh); right: 0 }
 
-    .section-head { margin: 32px 0 24px }
   }
   @media (min-width: 761px) and (max-width: 980px) {
-    h1 { font-size: 8.3vw }
+    h1 { font-size: 9.2vw }
     .intro { min-height: 425px }
     .intro p { font-size: 1.95vw }
     .sculpture { width: 52% }
     .actions { gap: 16px }
   }
   @media (max-width: 760px) {
-    .intro { flex-direction: column; align-items: flex-start; padding: clamp(28px,6vw,48px) 0 14px; gap: 16px }
-    h1 { font-size: clamp(57px, 16vw, 95px); line-height: .95 }
-    .intro p { font-size: clamp(16px,4.45vw,21px); margin-top: 20px; text-wrap: pretty }
-    .actions { margin-top: 24px; gap: 22px }
+    .intro { flex-direction: column; align-items: flex-start; padding: clamp(20px,4.5vw,34px) 0 6px; gap: 8px }
+    h1 { font-size: clamp(58px, 16vw, 90px); line-height: .95 }
+    .intro p { font-size: clamp(16px,4.2vw,20px); margin-top: 16px; text-wrap: pretty }
+    .actions { margin-top: 16px; gap: 22px }
     .actions .pill { padding: 0 18px }
-    .sculpture { position: relative; inset: auto; width: min(100%,470px); align-self: center; transform: none }
+    .sculpture { position: relative; inset: auto; width: min(78%,330px); align-self: center; transform: none }
 
     .section-head { margin: 28px 0 20px }
-    .section-head h2 { font-size: clamp(23px,6.9vw,32px) }
-    [data-layout=grid] { grid-template-columns: 1fr; row-gap: 36px }
-    .project { row-gap: 16px }
-    [data-layout=list] .project { gap: 16px; grid-template-columns: 22% 1fr auto }
-    [data-layout=list] .project :global(.cover) { aspect-ratio: 1 }
-    [data-layout=list] .project :global(.wordmark), [data-layout=list] .platform { display: none }
-    [data-layout=list] .caption h3 { font-size: 20px }
-    [data-layout=list] .caption p { font-size: 14px; margin-top: 4px }
+    .section-head h2, #about h2 { font-size: clamp(34px,8.5vw,38px) }
+    .project { gap: 18px; grid-template-columns: 30% minmax(0,1fr) }
+    .project :global(.cover) { aspect-ratio: 1 }
+    .project :global(.wordmark) { display: none }
+    .caption h3 { font-size: clamp(20px,5.5vw,24px) }
+    .caption p { font-size: 15px; margin-top: 4px }
     #about { grid-template-columns: 1fr; gap: 28px }
   }
   @media (max-width: 380px) {
-    .views { gap: 0 }
-    .views button { width: 32px }
     .actions { gap: 12px }
     .actions .pill { padding-inline: 12px }
   }

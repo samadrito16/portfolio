@@ -37,7 +37,7 @@ export const projects = [
     stack: ['Swift', 'SwiftUI', 'AppKit'],
     release: 'v1.1.0',
     summary: 'A customizable control surface for your Mac trackpad.',
-    intro: 'Hold Right Command to bring up a trackpad layout for the app or website in front of you. Release it to return to ordinary pointing and scrolling.',
+    intro: 'A macOS menu bar utility that turns your trackpad into a customizable control surface for apps or websites, with buttons, sliders, and one-stroke gestures.',
     title: 'One trackpad, many layouts',
     story: 'A tab switch in Safari becomes a scroll through a pull request on GitHub. In Xcode, the same hand can draw a shortcut to build. I designed ExtraTouch around what you’re doing when you reach for the trackpad.',
     demo: 'Switch between apps and sites, build a layout from scratch or start with one of 54 templates. Try the controls on the virtual trackpad.',

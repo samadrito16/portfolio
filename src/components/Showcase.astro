@@ -5,12 +5,11 @@ import Film from './Film.astro'
 import ProductMark from './ProductMark.astro'
 import { projects } from '../data/projects'
 import { withBase } from '../utils/url'
-const order = ['iconnect','justspeak','codewise'] as const
+const order = ['iconnect','justspeak'] as const
 const lineup = order.map(slug => projects.find(project => project.slug === slug)!)
 const headlines = {
   iconnect: 'Share your screen. Keep everyone in view.',
   justspeak: 'Dictate from chat to code.',
-  codewise: 'Debug with Live AI in your editor.',
 } as const
 ---
 <section id="featured" aria-labelledby="featured-title">
@@ -75,9 +74,10 @@ const headlines = {
   })
 </script>
 <style>
-  #featured { border-top: 1px solid var(--line); padding-bottom: clamp(50px,6vw,88px) }
+  #featured { padding-bottom: clamp(50px,6vw,88px) }
   .feature-nav,.switches,.product-links,h3 { display: flex; align-items: center }
   .feature-nav { justify-content: space-between; margin: clamp(30px,3vw,46px) 0 28px }
+  .feature-nav h2 { font-size: clamp(36px,3.4vw,48px) }
   .switches { gap:4px }
   .switches button { min-height:44px; border-radius:50px; font-size:16px; font-weight:490; padding:0 19px; color:var(--muted); transition:background .28s,color .28s }
   .switches button:hover {background:var(--wash)}
@@ -106,9 +106,14 @@ const headlines = {
     .product-links a { font-size: 13px; gap: 4px }
     .pill { padding: 0 12px; min-height: 40px }
   }
+  @media (min-width:1100px) and (min-aspect-ratio:5/3) and (max-height:890px) {
+    .feature-nav { margin: 24px 0 18px }
+    .slide { padding: 3.4% 5.4% }
+    .slide :global(.film) { width: 80%; justify-self: end }
+  }
   @media (max-width:760px) {
     .feature-nav { margin: 28px 0 20px }
-    .feature-nav h2 { font-size: clamp(22px,6.3vw,32px) }
+    .feature-nav h2 { font-size: clamp(34px,8.5vw,38px) }
     .feature-nav { align-items:flex-start; flex-direction:column; gap:16px }
     .switches { gap:2px }
     .switches button { font-size:clamp(13px,3.5vw,16px); padding:0 clamp(11px,3vw,17px) }

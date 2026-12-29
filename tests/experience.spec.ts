@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 
 const graphite = 'rgb(27, 27, 26)'
 const paper = 'rgb(250, 250, 249)'
-const featured = ['iConnect', 'JustSpeak', 'Codewise']
+const featured = ['iConnect', 'JustSpeak']
 
 test('a single theme switch follows the device until changed and persists', async ({page})=>{
   await page.emulateMedia({colorScheme:'dark'})
@@ -40,13 +40,13 @@ test('product tabs, keyboard controls and stills', async ({page})=>{
   }
   await expect(tab).toHaveAccessibleName('iConnect')
   await tab.press('ArrowLeft')
-  await expect(panel).toHaveAccessibleName('Codewise')
+  await expect(panel).toHaveAccessibleName('JustSpeak')
   await tab.press('Home')
   await expect(tab).toBeFocused()
   await expect(tab).toHaveAccessibleName('iConnect')
   await tab.press('End')
   await panel.locator('.demo-link').click()
-  await expect(page).toHaveURL('/projects/codewise/#demo')
+  await expect(page).toHaveURL('/projects/justspeak/#demo')
   await expect(page.locator('#demo')).toBeInViewport()
 })
 
@@ -64,7 +64,7 @@ test('visible previews and backgrounds cycle continuously and stop offscreen',as
       await expect.poll(()=>item.evaluate(node=>node.getAnimations({subtree:true}).filter(a=>a.playState==='running'&&a.effect?.getTiming().iterations===Infinity).length)).toBeGreaterThan(0)
     }
     for(const ms of [2600,8500,10400,11700,13300,15500,19400]){
-      if(ms>14000 && name!=='Codewise')continue
+      if(ms>14000 && name==='iConnect')continue
       await art.evaluate((node,time)=>{
         for (const anim of node.getAnimations({subtree:true})){
           anim.pause()
@@ -76,12 +76,12 @@ test('visible previews and backgrounds cycle continuously and stop offscreen',as
   }
   await page.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}))
   await expect(page.locator('[data-rolling]')).toHaveCount(0)
-  await page.locator('#quiet').check()
+  await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/projects/extratouch/')
-  await expect(page.locator('#quiet')).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('data-motion','reduce')
   await expect(page.locator('[data-rolling]')).toHaveCount(0)
-  await page.locator('#quiet').uncheck()
-  for(const name of [...featured,'ExtraTouch']){
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  for(const name of [...featured,'Codewise','ExtraTouch']){
     await page.goto('/projects/'+name.toLowerCase()+'/')
     await page.locator('.film-art').scrollIntoViewIfNeeded()
     await expect(page.locator('.launch-hero')).toHaveAttribute('data-rolling','')
@@ -110,8 +110,8 @@ test('product launches, source links and engineering notes', async ({page}) => {
     const path = '/projects/'+name.toLowerCase()+'/'
     await page.goto(path)
     await expect(page.locator('h1')).toHaveText(name)
-    const repo = await page.locator('.source').getAttribute('href')
-    expect(repo?.toLowerCase()).toBe('https://github.com/samadrito16/'+name.toLowerCase())
+    const source = await page.locator('#engineering .text-link').getAttribute('href')
+    expect(source?.toLowerCase()).toContain('https://github.com/samadrito16/'+name.toLowerCase())
     const action = page.locator('.download a')
     const url = await action.getAttribute('href')
     expect(url).toMatch(name==='JustSpeak'||name==='ExtraTouch'?/releases\/tag\/v[0-9.]+$/:/#(getting-started|run-locally)$/)

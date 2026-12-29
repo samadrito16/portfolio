@@ -7,7 +7,6 @@ import Icon from './Icon.astro'
 <script>
   const root = document.documentElement
   const toggle = document.querySelector<HTMLButtonElement>('button.theme')!
-  const quiet = document.querySelector<HTMLInputElement>('#quiet')!
   const scheme = matchMedia('(prefers-color-scheme: dark)')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   function load(key: string) {
@@ -17,7 +16,6 @@ import Icon from './Icon.astro'
     try { localStorage.setItem(key,value) } catch {}
   }
   let theme = load('appearance')
-  let motion = load('motion')
   function sync() {
     const dark = theme === 'dark' || (theme !== 'light' && scheme.matches)
     root.dataset.theme=dark?'dark':'light'
@@ -26,24 +24,27 @@ import Icon from './Icon.astro'
     document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]').forEach(tag => {
       tag.content = dark ? '#1b1b1a' : '#fafaf9'
     })
-    quiet.checked = motion === 'reduce' || (motion !== 'full' && reduced.matches)
-    root.dataset.motion = quiet.checked?'reduce':'full'
+    root.dataset.motion = reduced.matches?'reduce':'full'
     document.dispatchEvent(new Event('motionchange'))
   }
   function restore() {
     theme=load('appearance')
-    motion=load('motion')
     sync()
   }
   toggle.addEventListener('click',()=>{
     theme=root.dataset.theme==='dark'?'light':'dark'
     save('appearance',theme)
-    sync()
-  })
-  quiet.addEventListener('change',()=>{
-    motion=quiet.checked?'reduce':'full'
-    save('motion',motion)
-    sync()
+    if (!document.startViewTransition || reduced.matches) {
+      sync()
+      return
+    }
+    const bounds=toggle.getBoundingClientRect()
+    root.style.setProperty('--theme-origin-x',`${bounds.left+bounds.width/2}px`)
+    root.style.setProperty('--theme-origin-y',`${bounds.top+bounds.height/2}px`)
+    root.classList.add('theme-switching')
+    const transition=document.startViewTransition(sync)
+    const cleanup=()=>root.classList.remove('theme-switching')
+    transition.finished.then(cleanup,cleanup)
   })
   window.addEventListener('storage',restore)
   window.addEventListener('pageshow',event=>{if(event.persisted)restore()})
@@ -51,7 +52,6 @@ import Icon from './Icon.astro'
   reduced.addEventListener('change',sync)
   sync()
   toggle.hidden=false
-  quiet.parentElement!.hidden=false
 </script>
 <style>
   .theme { margin-inline: -10px; display:grid; place-items:center; width:42px; height:42px; border-radius:50% }

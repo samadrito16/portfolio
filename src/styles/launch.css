@@ -5,13 +5,8 @@
 .launch { --tint: color-mix(in srgb, var(--brand) 7%, var(--paper)) }
 .launch :is(h1,h2,h3,p) { text-wrap: pretty }
 .launch p { font-size: clamp(17px,1.35vw,21px); line-height: 1.52; letter-spacing: -.023em }
-.launch h2 { letter-spacing: -.049em }
-.subnav,.subnav a,.links,.headline h1,.download { display: flex; align-items: center }
-.subnav { border-block: 1px solid var(--line); gap: 32px; font-size: 15px; padding: 17px 0; color: var(--muted) }
-.subnav a { gap: 7px; min-height: 23px }
-.subnav a:hover { color: var(--brand) }
-.back { margin-right: auto }
-.subnav .source { color: var(--ink); font-weight: 510 }
+.launch h2 { font-size: clamp(38px,3.8vw,52px); letter-spacing: -.049em }
+.links,.headline h1,.download { display: flex; align-items: center }
 .launch-hero { display: grid; grid-template-columns: 43% 52%; gap: 5%; align-items: center; margin: clamp(40px,4.6vw,72px) 0 var(--section) }
 .headline h1 { font-size: clamp(54px,5.65vw,86px); font-weight: 520; line-height: 1.05; letter-spacing: -.063em; gap: .19em }
 .headline h1 span { color: var(--brand); font-size: .87em }
@@ -38,7 +33,7 @@
 .codewise .stage .film { width: 100% }
 .codewise .headline :is(a:focus-visible,.text-link:hover) { color: white; outline-color: white }
 
-.chapter,.engineering,.download,.next { border-top: 1px solid var(--line); padding-block: var(--section) }
+.chapter,.engineering,.download,.next { padding-block: var(--section) }
 .chapter { display: grid; gap: 6%; align-items: center; grid-template-columns: 36% 58% }
 .chapter .demo { margin: 0; min-width: 0 }
 .chapter.flip { grid-template-columns: 58% 36% }
@@ -54,7 +49,6 @@
 .engineering { display: grid; grid-template-columns: 35% 57%; gap: 8% }
 .engineering-intro ul { display: flex; flex-wrap: wrap; gap: 9px; margin: 22px 0 0; padding: 0; list-style: none }
 .engineering-intro li { border-radius: 6px; padding: 6px 10px; background: var(--wash); font-size: 14px }
-.notes details { border-bottom: 1px solid var(--line) }
 .notes summary { cursor:pointer; list-style:none; display:flex; gap:10px; align-items:center; justify-content:space-between; padding-block:24px; font-size:clamp(20px,1.7vw,26px); font-weight:515; letter-spacing:-.036em }
 .notes summary::-webkit-details-marker { display: none }
 .notes details:first-child summary { padding-top: 6px }
@@ -66,9 +60,8 @@
 @keyframes reveal { from { transform: translateY(-4px); opacity: .3 } }
 .download { padding-block: 0; margin-bottom: var(--section); padding: clamp(30px,4.5vw,70px); background: var(--tint); border-radius: 18px; border: 0; gap: 20px; justify-content: space-between }
 .download p { max-width: 36em; margin-top: 14px; font-size: clamp(16px,1.23vw,19px) }
-.download h2 { font-size: clamp(27px,2.6vw,40px) }
 .next { padding-block: clamp(32px,4.5vw,68px); display: grid; grid-template-columns: min(24%,220px) auto 40px; gap: var(--gap); align-items: center; color: var(--muted) }
-.next h2 { color: var(--ink); margin-top: 6px }
+.next h2 { color: var(--ink); font-size: clamp(38px,3.8vw,52px); margin-top: 6px }
 .next .icon { transition: transform .25s; color: var(--ink) }
 .next:hover .icon { transform: translateX(6px) }
 .next .cover .wordmark { font-size: 0 }
@@ -95,8 +88,6 @@
   .download { flex-direction: column; align-items: flex-start }
 }
 @media (max-width: 600px) {
-  .subnav { gap: 22px; font-size: 14px; padding-block: 10px }
-  .detail-jump { display: none!important }
   .launch-hero,.iconnect .launch-hero { margin-block: 28px 48px }
   .headline h1 { font-size: clamp(41px,12vw,62px) }
   .headline p { font-size: 18px }
@@ -108,9 +99,9 @@
   .iconnect .stage,.extratouch .stage,.stage { border-radius: 13px; aspect-ratio: auto; padding: 10% 6% }
   .codewise .stage { padding: 0 }
   .stage .film,.iconnect .stage .film { width: 100% }
-  .launch h2 { font-size: 29px }
+  .launch h2 { font-size: clamp(30px,8vw,38px) }
   .next { grid-template-columns: 24% auto 25px; font-size: 14px }
-  .next h2 { font-size: 25px }
+  .next h2 { font-size: clamp(30px,8vw,38px) }
   .next .cover { aspect-ratio: 1.25; border-radius: 8px }
   .next .icon { width: 24px }
 }
