@@ -1,4 +1,5 @@
 ---
+import BlogDesign from '../components/BlogDesign.astro'
 import '../styles/global.css'
 import Icon from '../components/Icon.astro'
 import Appearance from '../components/Appearance.astro'
@@ -7,13 +8,22 @@ import {email, socials, type Project} from '../data/projects'
 import {withBase} from '../utils/url'
 import font from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 
-interface Props { title?: string; description?: string; cover?: string; project?: Project }
+interface Props {
+  title?: string
+  description?: string
+  cover?: string
+  project?: Project
+  blog?: 'index' | { title: string; date: Date; topic: string }
+}
 const {
   title = 'Samadrito Ghosh — Software Developer',
   description = 'CS student in Kolkata building on-device speech, gesture and AI-assisted coding tools.',
   cover = '/images/portfolio.png',
-  project,
+  project, blog,
 } = Astro.props
+const blogDesigns = ['openai', 'anthropic', 'microsoft', 'perplexity']
+const configuredDesign = import.meta.env.BLOG_DESIGN
+const defaultDesign = blogDesigns.includes(configuredDesign) ? configuredDesign : 'openai'
 const imageUrl = Astro.site ? new URL(withBase(cover), Astro.site).href : withBase(cover)
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site).href
 const author = {
@@ -32,17 +42,29 @@ const structured = {
   ...(project ? {
     '@type': 'SoftwareSourceCode', name: project.name, codeRepository: project.repo,
     programmingLanguage: project.platform === 'macOS' ? 'Swift' : 'TypeScript', author,
+  } : blog === 'index' ? {
+    '@type': 'Blog', name: title, author,
+  } : blog ? {
+    '@type': 'BlogPosting', headline: blog.title, articleSection: blog.topic,
+    datePublished: blog.date.toISOString(), image: imageUrl, author,
   } : {
     '@type': 'ProfilePage', name: title, mainEntity: author,
   }),
 }
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-design={blog ? defaultDesign : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {blog && <script is:inline define:vars={{ blogDesigns }}>
+      const linkedDesign = new URLSearchParams(location.search).get('design')
+      let savedDesign
+      try { savedDesign = localStorage.getItem('blog-design') } catch {}
+      const design = [linkedDesign, savedDesign].find(value => blogDesigns.includes(value))
+      if (design) document.documentElement.dataset.design = design
+    </script>}
     <meta name="description" content={description} />
     <meta name="author" content="Samadrito Ghosh" />
     <meta name="color-scheme" content="light dark" />
@@ -57,7 +79,7 @@ const structured = {
       } catch {}
     </script>
     <meta property="og:title" content={title} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={blog && blog !== 'index' ? 'article' : 'website'} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:alt" content={title} />
@@ -71,14 +93,17 @@ const structured = {
   <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header class="wrap">
-      {project && <a class="back" href={withBase('/')}><Icon name="left" size={17}/> Return</a>}
+      {(project || blog) && <a class="back" href={withBase('/')}><Icon name="left" size={17}/> {blog ? 'Home' : 'Return'}</a>}
       <nav aria-label="Main">
-        <a href={withBase('/#about')}>About</a>
+        <a href={withBase('/blogs/')} aria-current={blog === 'index' ? 'page' : blog ? 'location' : undefined}>Blogs</a>
         <a class="pill outline" href="#contact">Get in touch <Icon name="up-right" size={16}/></a>
         <Appearance />
       </nav>
     </header>
-    <main id="main" class="wrap"><slot /></main>
+    <main id="main" class="wrap">
+      {blog && <BlogDesign />}
+      <slot />
+    </main>
     <footer class="wrap" id="contact">
       <div class="contact">
         <h2>Get in touch</h2>

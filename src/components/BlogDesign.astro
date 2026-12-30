@@ -1,0 +1,77 @@
+---
+import '../styles/blog.css'
+---
+<label class="layout-picker" hidden>
+  <span>Layout</span>
+  <select>
+    <option value="openai">OpenAI</option>
+    <option value="anthropic">Anthropic</option>
+    <option value="microsoft">Microsoft AI</option>
+    <option value="perplexity">Perplexity</option>
+  </select>
+</label>
+
+<script>
+  import { withBase } from '../utils/url'
+
+  const picker = document.querySelector<HTMLLabelElement>('.layout-picker')!
+  const select = picker.querySelector('select')!
+  const root = document.documentElement
+  const validDesigns = Array.from(select.options, option => option.value)
+  const blogPath = withBase('/blogs/')
+  const updateLinks = (design: string) => {
+    for (const link of document.links) {
+      if (link.origin === location.origin && link.pathname.startsWith(blogPath) && !link.getAttribute('href')?.startsWith('#')) {
+        const url = new URL(link.href)
+        url.searchParams.set('design', design)
+        link.href = url.href
+      }
+    }
+  }
+  const sync = () => {
+    const linked = new URLSearchParams(location.search).get('design')
+    let saved
+    try { saved = localStorage.getItem('blog-design') } catch {}
+    for (const design of [linked, saved]) {
+      if (design && validDesigns.includes(design)) {
+        root.dataset.design = design
+        break
+      }
+    }
+    select.value = root.dataset.design!
+    if (linked && validDesigns.includes(linked)) updateLinks(linked)
+  }
+  select.addEventListener('change', () => {
+    root.dataset.design = select.value
+    try { localStorage.setItem('blog-design', select.value) } catch {}
+    const url = new URL(location.href)
+    if (url.searchParams.has('design')) {
+      url.searchParams.set('design', select.value)
+      history.replaceState(history.state, '', url)
+      updateLinks(select.value)
+    }
+  })
+  window.addEventListener('pageshow', event => { if (event.persisted) sync() })
+  window.addEventListener('storage', event => { if (event.key === 'blog-design') sync() })
+  sync()
+  picker.hidden = false
+</script>
+
+<style>
+  .layout-picker {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  select {
+    min-height: 36px;
+    border: 1px solid var(--outline);
+    border-radius: 8px;
+    padding: 0 8px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+</style>

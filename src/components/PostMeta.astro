@@ -1,0 +1,18 @@
+---
+import { postInfo, type Post } from '../utils/blogs'
+interface Props { post: Post }
+const { post } = Astro.props
+const { date, minutes } = postInfo(post)
+---
+<div class="post-meta">
+  {post.data.draft && <strong>Draft</strong>}
+  <span>{post.data.topic}</span>
+  <time datetime={post.data.date.toISOString()}>{date}</time>
+  <span>{minutes} min read</span>
+</div>
+<style>
+  .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--muted); line-height: 1.5 }
+  .post-meta span:first-of-type { font-weight: 550; color: var(--ink); margin-right: 5px }
+  time + span::before { content: ''; display: inline-block; width: 3px; height: 3px; margin: 0 10px 3px 0; border-radius: 50%; background: currentColor }
+  @media (max-width: 600px) { .post-meta { font-size: 13px } }
+</style>

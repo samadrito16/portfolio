@@ -11,7 +11,7 @@ test('compare portfolio views', async ({page}, info) => {
   const clip = { x:0,y:0,width:page.viewportSize()!.width,height:Math.ceil(slide.y+slide.height+40) }
   await page.screenshot({path:capture('home'), fullPage:true})
   await page.screenshot({path:capture('preview-dark'), fullPage:true, clip})
-  for (const [i,key] of ['call','dictate','review'].entries()) {
+  for (const [i,key] of ['call','dictate'].entries()) {
     await page.getByRole('tab').nth(i).click()
     await page.evaluate(()=>document.fonts.ready)
     await page.mouse.move(0,0)

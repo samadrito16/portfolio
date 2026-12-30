@@ -1,6 +1,6 @@
 # Samadrito Ghosh · Portfolio V3
 
-This five-page Astro site opens with a personal introduction and a rotating particle sculpture. Visitors can switch between iConnect, JustSpeak and Codewise, then browse the full project gallery, which also includes ExtraTouch.
+This Astro site opens with a personal introduction and a rotating particle sculpture. Visitors can switch between iConnect and JustSpeak, browse two more projects, or read articles in Blogs.
 
 [Light preview](docs/preview.png) · [Graphite preview](docs/preview-dark.png)
 
@@ -30,7 +30,22 @@ BASE_PATH=/portfolio SITE_URL=https://samadrito16.github.io npm test
 npm test
 ```
 
-The site requires no server runtime, API keys or database.
+The public site requires no server runtime, API keys or database.
+
+## Write and publish an article
+
+Open `/admin/` under the site's base URL, for example `/portfolio/admin/` on GitHub Pages. The [editor](src/pages/admin.astro) is self-hosted Sveltia CMS. The public blog loads no editor scripts.
+
+1. On a trusted device, choose **Sign In Using Access Token**. Use a fine-grained GitHub token limited to `samadrito16/portfolio` with **Contents** read and write. Enter it only in the editor. Sveltia stores the token in the browser. See [Sveltia's GitHub sign-in guide](https://sveltiacms.app/docs/backends/github). To enable OAuth, set `PUBLIC_CMS_AUTH_URL` to your deployed Sveltia CMS Authenticator URL in the build environment. Never put a token or client secret in the build.
+2. Under **Articles**, open an existing article or create a new post. Add a title, summary, topic, publication date, optional cover and body. Use level-two headings for sections. Two or more create a desktop contents list. Topics and reading time appear automatically.
+3. New posts default to **Draft**. Saving with this option on still commits the file to GitHub. Anyone with repository access can read it. The production site excludes drafts. The date controls sort order only.
+4. Turn **Draft** off and save to publish. The editor commits to `main`, triggering GitHub Pages. A published edit also triggers deployment. Pull the latest commits before editing the same files locally.
+
+For local editing, use `npm run build` followed by `npm run preview` to avoid development-server reloads during a save. The editor also offers **Work with Local Repository** in browsers supporting directory access. Select the project folder to edit [the Markdown files](src/content/blogs/) on disk. Local saves still need to be committed and pushed.
+
+## Compare blog designs
+
+Use the **Layout** menu on the blog index or any article. The browser remembers your selection. A link such as `/blogs/?design=perplexity` opens a specific layout and carries it through blog links. Set `BLOG_DESIGN` at build time to choose the site default. Valid values are `openai`, `anthropic`, `microsoft` and `perplexity`.
 
 ## Customize the site
 
@@ -57,4 +72,4 @@ The CSS and SVG previews illustrate the products. The demos run in the page and 
 - **ExtraTouch** offers a virtual trackpad, 54 template names with illustrative assignments, editable controls and a simplified 48-point gesture matcher. Edits and training examples disappear on reload.
 - **Codewise** uses a scripted Live AI exchange, timed sample responses, a two-file code review and a branching interview. No real AI session or user-supplied code runs.
 
-Geist, Noto Sans Bengali and Noto Sans Devanagari are self-hosted. Their [font licenses](public/licenses/) ship with the site. The project pages use material from [JustSpeak](https://github.com/samadrito16/JustSpeak), [ExtraTouch](https://github.com/samadrito16/ExtraTouch), [Codewise](https://github.com/samadrito16/Codewise) and [iConnect](https://github.com/samadrito16/iconnect).
+Geist, Source Serif 4, Noto Sans Bengali and Noto Sans Devanagari are self-hosted. Their [font licenses](public/licenses/) ship with the site. The project pages use material from [JustSpeak](https://github.com/samadrito16/JustSpeak), [ExtraTouch](https://github.com/samadrito16/ExtraTouch), [Codewise](https://github.com/samadrito16/Codewise) and [iConnect](https://github.com/samadrito16/iconnect).

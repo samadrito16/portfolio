@@ -10,7 +10,7 @@ test('Pages subpath serves routes, media, fonts and relative navigation',async({
   page.on('requestfailed',r=>{
     if(!r.failure()?.errorText.includes('ABORTED'))errors.push(r.url())
   })
-  for(const path of ['',...['justspeak','extratouch','iconnect','codewise'].map(name=>'projects/'+name+'/')]){
+  for(const path of ['', 'blogs/',...['justspeak','extratouch','iconnect','codewise'].map(name=>'projects/'+name+'/')]){
     const response=await page.goto('./'+path)
     expect(response?.status()).toBe(200)
     await page.evaluate(async()=>{
@@ -36,4 +36,19 @@ test('Pages subpath serves routes, media, fonts and relative navigation',async({
   await page.getByRole('button',{name:'Send file'}).click()
   await expect(page.locator('.route:visible .kind')).toHaveText('Chat & files')
   expect(errors).toEqual([])
+})
+
+test('blog posts, covers, project links and editor respect the Pages base', async ({page,baseURL}) => {
+  await page.goto('./blogs/')
+  const articles = await page.locator('.story').evaluateAll(cards => cards.map(card => card.getAttribute('href')!))
+  for (const path of articles) {
+    const url = new URL(path, baseURL)
+    expect(url.href).toContain(baseURL+'blogs/')
+    expect((await page.goto(url.href))?.status()).toBe(200)
+    await page.evaluate(() => Promise.all([...document.images].map(image => image.decode())))
+    const localLinks = await page.evaluate(() => [...document.links].filter(a => a.origin === location.origin).map(a => a.href))
+    for (const link of localLinks) expect(link).toContain(baseURL!)
+  }
+  await page.goto('./admin/')
+  await expect(page.getByText(/Sign in using access token/i)).toBeVisible()
 })

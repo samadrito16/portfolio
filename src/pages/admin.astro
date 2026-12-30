@@ -1,0 +1,55 @@
+---
+import { withBase } from '../utils/url'
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href={withBase('/favicon.svg')} />
+    <title>Blog editor — Samadrito Ghosh</title>
+  </head>
+  <body>
+    <noscript>Enable JavaScript to sign in to the blog editor.</noscript>
+    <script>
+      import CMS from '@sveltia/cms'
+      import { withBase } from '../utils/url'
+
+      CMS.init({
+        config: {
+          load_config_file: false,
+          backend: {
+            name: 'github',
+            repo: 'samadrito16/portfolio',
+            branch: 'main',
+            auth_methods: import.meta.env.PUBLIC_CMS_AUTH_URL ? ['oauth', 'token'] : ['token'],
+            ...(import.meta.env.PUBLIC_CMS_AUTH_URL && { base_url: import.meta.env.PUBLIC_CMS_AUTH_URL }),
+          },
+          site_url: new URL(withBase('/'), location.origin).href,
+          media_folder: 'public/images',
+          public_folder: '/images',
+          collections: [{
+            name: 'blogs',
+            label: 'Articles',
+            label_singular: 'Article',
+            folder: 'src/content/blogs',
+            create: true,
+            slug: '{{slug}}',
+            preview_path: withBase('/blogs/{{slug}}/'),
+            fields: [
+              { label: 'Title', name: 'title', widget: 'string' },
+              { label: 'Summary', name: 'description', widget: 'text' },
+              { label: 'Topic', name: 'topic', widget: 'string', hint: 'For example, Engineering, Study notes or Design' },
+              { label: 'Publication date', name: 'date', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD' },
+              { label: 'Cover image', name: 'cover', widget: 'image', required: false, choose_url: false },
+              { label: 'Draft', name: 'draft', widget: 'boolean', default: true, required: false,
+                hint: 'Turn off to publish on save. Drafts are hidden from the blog, but visible in the repository.' },
+              { label: 'Article', name: 'body', widget: 'markdown' },
+            ],
+          }],
+        },
+      })
+    </script>
+  </body>
+</html>

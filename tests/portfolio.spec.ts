@@ -25,7 +25,7 @@ test('pages, navigation, image loading and accessibility', async ({page}) => {
     for (const href of links) {
       const link = new URL(href)
       if (link.origin !== new URL(page.url()).origin) continue
-      expect(routes).toContain(link.pathname)
+      expect([...routes, '/blogs/']).toContain(link.pathname)
       if (link.pathname === path && link.hash) await expect(page.locator(link.hash)).toHaveCount(1)
     }
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -62,7 +62,7 @@ test('homepage navigation and email', async ({page}) => {
   const sectionBorders = await page.locator('.chapter, .engineering, .next')
     .evaluateAll(elements => elements.map(element => getComputedStyle(element).borderTopWidth))
   expect(sectionBorders.every(width => width === '0px')).toBe(true)
-  await expect(page.locator('.notes details').first()).toHaveCSS('border-bottom-width','0px')
+  await expect(page.locator('.story-list .story-beat').first()).toHaveCSS('border-bottom-width','0px')
   const headingSizes = await page.locator('.chapter h2, .engineering h2, .next h2')
     .evaluateAll(elements => elements.map(element => parseFloat(getComputedStyle(element).fontSize)))
   expect(headingSizes.every(size => size >= 30)).toBe(true)

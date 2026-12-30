@@ -1,0 +1,109 @@
+---
+import Site from '../../layouts/Site.astro'
+import Icon from '../../components/Icon.astro'
+import PostMeta from '../../components/PostMeta.astro'
+import { getPosts, postUrl } from '../../utils/blogs'
+import { withBase } from '../../utils/url'
+import '../../styles/archive.css'
+
+const posts = await getPosts()
+const topics = [...new Set(posts.map(post => post.data.topic))]
+const description = 'Notes on computer science, what I’m studying, and the software I build.'
+---
+<Site blog="index" title="Blogs — Samadrito Ghosh" description={description} cover={posts[0]?.data.cover || undefined}>
+  <div class="archive">
+    <div class="masthead">
+      <svg class="book" viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true">
+        {Array.from({length: 10}, (_, i) => (
+          <path d={`M50 75 Q${35+i} ${61-i*2} ${4+i*4} ${61-i*2} v-43 Q${35+i} ${18-i*2} 50 32 Q${65-i} ${18-i*2} ${96-i*4} ${18-i*2} v43 Q${65-i} ${61-i*2} 50 75Z`}/>
+        ))}
+        <path d="M50 32V75"/>
+      </svg>
+      <h1>Blogs</h1>
+      <p>{description}</p>
+      {posts.length > 0 && <div class="tools" hidden>
+        <div role="group" aria-label="Filter articles by topic" class="topics">
+          <button data-filter="" aria-pressed="true">All posts</button>
+          {topics.map(topic => <button data-filter={topic} aria-pressed="false">{topic}</button>)}
+        </div>
+        <button class="find" aria-label="Search articles" aria-expanded="false" aria-controls="search-box">
+          <Icon name="search" size={21}/><span>Search</span>
+        </button>
+        <div id="search-box" hidden>
+          <Icon name="search" size={20}/>
+          <input type="search" aria-label="Search articles" placeholder="Search articles" autocomplete="off" />
+          <button aria-label="Close search"><Icon name="close"/></button>
+        </div>
+      </div>}
+    </div>
+    <div class="stories">
+      {posts.map((post, i) => (
+        <a href={postUrl(post)} class:list={["story", {lead: i === 0}]} data-topic={post.data.topic}>
+          <div class="art" aria-hidden="true">
+            {post.data.cover && <img src={withBase(post.data.cover)} alt=""
+              loading={i < 2 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'}/>}
+          </div>
+          <div class="blurb">
+            <PostMeta post={post}/>
+            <h2>{post.data.title}</h2>
+            <p>{post.data.description}</p>
+            <span class="read">Read article <Icon name="right" size={18}/></span>
+          </div>
+        </a>
+      ))}
+      {!posts.length && <p>My first article is on the way.</p>}
+      <p class="no-results" hidden>No articles found. <button>Clear filters</button></p>
+      <span class="sr" role="status"></span>
+    </div>
+  </div>
+</Site>
+<script>
+  const tools = document.querySelector<HTMLElement>('.tools')
+  if (tools) {
+    const stories = document.querySelectorAll<HTMLElement>('.story')
+    const filters = tools.querySelectorAll<HTMLButtonElement>('[data-filter]')
+    const find = tools.querySelector<HTMLButtonElement>('.find')!
+    const box = tools.querySelector<HTMLElement>('#search-box')!
+    const input = box.querySelector('input')!
+    const empty = document.querySelector<HTMLElement>('.no-results')!
+    const status = document.querySelector('.stories [role="status"]')!
+    let topic = ''
+
+    function update() {
+      const query = input.value.trim().toLowerCase()
+      let count = 0
+      for (const button of filters) button.setAttribute('aria-pressed', String(topic === button.dataset.filter))
+      for (const story of stories) {
+        story.hidden = (!!topic && topic !== story.dataset.topic) || !story.textContent!.toLowerCase().includes(query)
+        story.classList.toggle('lead', !story.hidden && count === 0)
+        if (!story.hidden) count++
+      }
+      empty.hidden = count > 0
+      status.textContent = count === 1 ? '1 article' : count + ' articles'
+    }
+
+    function search(open: boolean) {
+      box.hidden = !open
+      find.hidden = open
+      find.setAttribute('aria-expanded', String(open))
+      if (open) input.focus()
+      else {
+        input.value = ''
+        update()
+        find.focus()
+      }
+    }
+    for (const button of filters) button.onclick = () => {
+      topic = button.dataset.filter!
+      update()
+    }
+    input.oninput = update
+    input.onkeydown = event => {
+      if (event.key === 'Escape') { event.preventDefault(); search(false) }
+    }
+    find.onclick = () => search(true)
+    box.querySelector('button')!.onclick = () => search(false)
+    empty.querySelector('button')!.onclick = () => { topic = ''; search(false); filters[0].focus() }
+    tools.hidden = false
+  }
+</script>
